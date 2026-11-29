@@ -782,12 +782,13 @@ h1 {
   left: 16px;
   bottom: 42px;
   max-width: min(320px, calc(100% - 32px));
+  max-height: calc(100% - 64px);
+  overflow-y: auto;
   padding: 13px 16px;
   border: 1px solid #bacba4;
   border-radius: 8px;
   background: #fffffff5;
   box-shadow: 0 4px 16px #34472d15;
-  pointer-events: none;
   color: #4c594b;
 }
 .agent-speech strong {

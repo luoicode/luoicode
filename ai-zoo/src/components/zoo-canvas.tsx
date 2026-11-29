@@ -504,6 +504,7 @@ export default function ZooCanvas({
     <div
       ref={wrapRef}
       className={`canvas-wrap ${isDragging ? "is-dragging" : ""}`}
+      onPointerLeave={() => setHoveredId(null)}
     >
       <canvas
         ref={canvasRef}
@@ -549,7 +550,6 @@ export default function ZooCanvas({
             e.currentTarget.style.cursor = hit ? "pointer" : "grab";
           }
         }}
-        onPointerLeave={() => setHoveredId(null)}
         onPointerCancel={() => {
           drag.current = null;
           setDragging(false);
@@ -578,13 +578,22 @@ export default function ZooCanvas({
         }}
       />
       {hovered && !isDragging && (
-        <div className="agent-speech" role="tooltip">
+        <aside
+          className="agent-speech"
+          aria-label={`${hovered.name} current task`}
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setHoveredId(null);
+          }}
+        >
           <strong>
             {hovered.name} <span>· {statusLabel[hovered.status]}</span>
           </strong>
           <p>{hovered.task}</p>
-          <small>Click for agent details</small>
-        </div>
+          <button className="text-button" onClick={() => onSelect(hovered.id)}>
+            Open agent details →
+          </button>
+        </aside>
       )}
       <span className="map-corner">
         FIELD VIEW <span>01—04</span>
