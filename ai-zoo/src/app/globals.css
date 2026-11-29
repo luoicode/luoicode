@@ -778,6 +778,8 @@ h1 {
   cursor: grabbing !important;
 }
 .agent-speech {
+  text-align: left;
+  cursor: pointer;
   position: absolute;
   left: 16px;
   bottom: 42px;
@@ -798,7 +800,8 @@ h1 {
   font-weight: 400;
   color: #6b7d60;
 }
-.agent-speech p {
+.agent-speech .speech-task {
+  display: block;
   margin: 7px 0;
   font-size: 12px;
   line-height: 1.5;

@@ -580,10 +580,10 @@ export default function ZooCanvas({
         }}
       />
       {hovered && !isDragging && (
-        <aside
+        <button
           className="agent-speech"
-          aria-label={`${hovered.name} current task`}
-          tabIndex={0}
+          aria-label={`Inspect ${hovered.name}: ${hovered.task}`}
+          onClick={() => onSelect(hovered.id)}
           onKeyDown={(event) => {
             if (event.key === "Escape") setHoveredId(null);
           }}
@@ -591,11 +591,9 @@ export default function ZooCanvas({
           <strong>
             {hovered.name} <span>· {statusLabel[hovered.status]}</span>
           </strong>
-          <p>{hovered.task}</p>
-          <button className="text-button" onClick={() => onSelect(hovered.id)}>
-            Open agent details →
-          </button>
-        </aside>
+          <span className="speech-task">{hovered.task}</span>
+          <span className="text-button">Open agent details →</span>
+        </button>
       )}
       <span className="map-corner">
         FIELD VIEW <span>01—04</span>
