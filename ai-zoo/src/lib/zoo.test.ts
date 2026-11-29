@@ -32,7 +32,7 @@ test("events update only their resident and retain a bounded newest-first log", 
     },
     2000,
   );
-  assert.equal(agents[0].task, "Finding creators in your niche…");
+  assert.equal(agents[0].task, "Đang tìm nhà sáng tạo phù hợp…");
   assert.equal(result[0].executions, agents[0].executions + 1);
   assert.equal(result[0].tokens, agents[0].tokens + 128);
   assert.equal(result[1], agents[1]);
