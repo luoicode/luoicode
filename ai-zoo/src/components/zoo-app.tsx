@@ -180,6 +180,7 @@ export default function ZooApp() {
     [guide, setGuide] = useState(false),
     [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const pageTitle = useRef<HTMLHeadingElement>(null);
   const [source, setSource] = useState<"simulation" | "websocket">(
       "simulation",
     ),
@@ -224,6 +225,16 @@ export default function ZooApp() {
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
+  const roster =
+    view === "agents"
+      ? filtered
+      : agents.filter((a) => filter === "all" || a.habitat === filter);
+  function navigate(next: View) {
+    setView(next);
+    setSearch("");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() => pageTitle.current?.focus({ preventScroll: true }));
+  }
   const logs = useMemo(
     () =>
       agents
@@ -350,7 +361,7 @@ export default function ZooApp() {
           className="brand-mark"
           onClick={(e) => {
             e.preventDefault();
-            setView("map");
+            navigate("map");
           }}
         >
           <img src="/icon.svg" alt="" width="40" height="40" />
@@ -370,10 +381,7 @@ export default function ZooApp() {
               aria-label={item.label}
               aria-current={view === item.id ? "page" : undefined}
               className={`nav-button ${view === item.id ? "active" : ""}`}
-              onClick={() => {
-                setView(item.id);
-                setSearch("");
-              }}
+              onClick={() => navigate(item.id)}
             >
               <item.icon size={21} />
               <span>{item.label}</span>
@@ -443,7 +451,7 @@ export default function ZooApp() {
               <div className="eyebrow">
                 <span /> YOUR AGENTS, IN THEIR NATURAL HABITAT
               </div>
-              <h1>
+              <h1 ref={pageTitle} tabIndex={-1}>
                 {view === "map"
                   ? "A little wild. A lot getting done."
                   : view === "agents"
@@ -452,11 +460,35 @@ export default function ZooApp() {
               </h1>
               <p>
                 {view === "map"
-                  ? "A living, breathing home for your AI team. Let’s see what they’re up to."
+                  ? "An AI team, reimagined as 12 pixel-art animals in four habitats."
                   : view === "agents"
                     ? "Big personalities. Specialized skills. Always something in motion."
                     : "Follow the work, celebrate the wins, and spot who needs a hand."}
               </p>
+              {view === "map" && (
+                <div className="visitor-intro">
+                  <span className="demo-explanation">
+                    <FlaskConical size={13} />
+                    {source === "simulation"
+                      ? "Interactive demo · Tasks and metrics are simulated. No real AI runs."
+                      : "Event viewer · Animals reflect your connected stream, not AI executed here."}
+                  </span>
+                  <div className="visitor-actions">
+                    <button
+                      className="button secondary"
+                      onClick={() => navigate("agents")}
+                    >
+                      <Users size={14} /> Meet the residents <ArrowRight size={13} />
+                    </button>
+                    <button
+                      className="visitor-guide"
+                      onClick={() => setGuide(true)}
+                    >
+                      <CircleHelp size={14} /> How it works
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="heading-actions">
               <button
@@ -603,7 +635,7 @@ export default function ZooApp() {
               onClick={() => {
                 const error = agents.find((a) => a.status === "error");
                 if (error) selectAgent(error.id);
-                else setView("agents");
+                else navigate("agents");
               }}
             >
               <div className="metric-icon lavender">
@@ -624,6 +656,47 @@ export default function ZooApp() {
             </button>
           </section>
 
+          <section
+            className="habitat-discovery"
+            aria-labelledby="habitat-discovery-heading"
+          >
+            <div className="habitat-discovery-heading">
+              <h2 id="habitat-discovery-heading">Choose a habitat</h2>
+              <span>Pick a home, then select an animal to meet its agent.</span>
+            </div>
+            <div className="habitat-summary">
+              {habitats.map((h) => {
+                const list = agents.filter((a) => a.habitat === h.id);
+                return (
+                  <button
+                    key={h.id}
+                    aria-pressed={filter === h.id}
+                    className={`habitat-summary-card ${filter === h.id ? "is-selected" : ""}`}
+                    onClick={() => {
+                      setFilter(filter === h.id ? "all" : h.id);
+                      setZoom(1);
+                      setEventTarget("random");
+                    }}
+                  >
+                    <span className={`habitat-mini habitat-${h.id}`}>
+                      <PixelAvatar
+                        species={list[0]?.species ?? "fox"}
+                        size={36}
+                      />
+                    </span>
+                    <span className="habitat-summary-text">
+                      <strong>{h.name}</strong>
+                      <small>
+                        {list.map((a) => a.name).join(" · ") || "Waking up…"}
+                      </small>
+                    </span>
+                    <ChevronRight size={15} />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
           <div
             className={`workspace-grid ${view !== "map" ? "alternate-view" : ""}`}
           >
@@ -641,9 +714,11 @@ export default function ZooApp() {
                         : "Activity journal"}
                   </h2>
                   <span className="soft-badge">
-                    {filter === "all"
-                      ? "4 habitats"
-                      : habitats.find((h) => h.id === filter)?.short}
+                    {view === "agents"
+                      ? `${filtered.length} ${filtered.length === 1 ? "resident" : "residents"}`
+                      : filter === "all"
+                        ? "4 habitats"
+                        : habitats.find((h) => h.id === filter)?.short}
                   </span>
                 </div>
                 <div className="map-heading-right">
@@ -853,13 +928,7 @@ export default function ZooApp() {
                   onClick={() => setPanelTab("agents")}
                 >
                   Residents{" "}
-                  <span>
-                    {
-                      agents.filter(
-                        (a) => filter === "all" || a.habitat === filter,
-                      ).length
-                    }
-                  </span>
+                  <span>{roster.length}</span>
                 </button>
               </div>
               <div
@@ -882,9 +951,8 @@ export default function ZooApp() {
                     ))}
                   </>
                 ) : (
-                  agents
-                    .filter((a) => filter === "all" || a.habitat === filter)
-                    .map((a) => (
+                  <>
+                    {roster.map((a) => (
                       <button
                         key={a.id}
                         className="roster-row"
@@ -900,7 +968,13 @@ export default function ZooApp() {
                         <i className={`status-dot dot-${a.status}`} />
                         <ChevronRight size={13} />
                       </button>
-                    ))
+                    ))}
+                    {agents.length > 0 && !roster.length && (
+                      <p className="roster-empty">
+                        No residents match. Try another name or habitat.
+                      </p>
+                    )}
+                  </>
                 )}
                 {!agents.length && (
                   <div className="loading-state">
@@ -925,41 +999,6 @@ export default function ZooApp() {
             </aside>
           </div>
 
-          <section className="habitat-summary" aria-label="Habitat overview">
-            {habitats.map((h) => {
-              const list = agents.filter((a) => a.habitat === h.id);
-              const busy = list.filter((a) => a.status === "working").length;
-              return (
-                <button
-                  key={h.id}
-                  className={`habitat-summary-card ${filter === h.id ? "is-selected" : ""}`}
-                  onClick={() => {
-                    setFilter(filter === h.id ? "all" : h.id);
-                    setZoom(1);
-                    setEventTarget("random");
-                  }}
-                >
-                  <span className={`habitat-mini habitat-${h.id}`}>
-                    <PixelAvatar
-                      species={list[0]?.species ?? "fox"}
-                      size={36}
-                    />
-                  </span>
-                  <span className="habitat-summary-text">
-                    <strong>{h.name}</strong>
-                    <small>
-                      <i
-                        className="status-dot"
-                        style={{ background: h.color }}
-                      />
-                      {busy} working <span>·</span> {list.length} residents
-                    </small>
-                  </span>
-                  <ChevronRight size={15} />
-                </button>
-              );
-            })}
-          </section>
           <footer className="page-footer">
             <span>
               <Sprout size={13} /> A happier habitat for the work that matters.
