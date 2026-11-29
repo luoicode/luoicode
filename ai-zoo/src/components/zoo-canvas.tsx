@@ -304,6 +304,7 @@ export default function ZooCanvas({
   stateRef.current = { agents, filter, zoom, selectedId, onSelect, onZoom };
   const pan = useRef<Point>({ x: 0, y: 0 }),
     drag = useRef<{ start: Point; origin: Point; moved: boolean } | null>(null);
+  const pendingTap = useRef<string | null>(null);
   const drawn = useRef<{ id: string; x: number; y: number }[]>([]);
   const transform = useRef({ scale: 1, x: 0, y: 0 });
   const [isDragging, setDragging] = useState(false);
@@ -492,6 +493,7 @@ export default function ZooCanvas({
         ref={canvasRef}
         aria-label="Interactive pixel-art AI Zoo. Drag to pan, scroll to zoom. Select an agent from the Agents panel for keyboard access."
         onPointerDown={(e) => {
+          pendingTap.current = null;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = {
             start: { x: e.clientX, y: e.clientY },
@@ -525,21 +527,29 @@ export default function ZooCanvas({
         }}
         onPointerCancel={() => {
           drag.current = null;
+          pendingTap.current = null;
           setDragging(false);
         }}
         onPointerUp={(e) => {
-          if (!drag.current?.moved) {
+          // Wait for the compatibility click before mounting a dialog. Opening
+          // on pointerup lets the same touch click hit a new drawer button.
+          pendingTap.current = drag.current && !drag.current.moved ? e.pointerType : null;
+          drag.current = null;
+          setDragging(false);
+        }}
+        onClick={(e) => {
+          const pointerType = pendingTap.current;
+          pendingTap.current = null;
+          if (pointerType !== null) {
             const b = e.currentTarget.getBoundingClientRect(),
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
             const hit = findAnimalAtPoint(
-              drawn.current, { x, y }, tr.scale, e.pointerType,
+              drawn.current, { x, y }, tr.scale, pointerType,
             );
             if (hit) onSelect(hit.id);
           }
-          drag.current = null;
-          setDragging(false);
         }}
       />
       <span className="map-corner">
