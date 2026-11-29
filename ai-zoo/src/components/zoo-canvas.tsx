@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { habitats, statusLabel, type Agent, type HabitatId } from "@/lib/zoo";
 import { palettes, sprites } from "@/lib/sprites";
+import { animationPose } from "@/lib/animation";
 import { speechPreview } from "@/lib/speech";
 import {
   changeMapZoom,
@@ -357,12 +358,14 @@ export default function ZooCanvas({
     const observer = new ResizeObserver(resize);
     observer.observe(wrap);
     resize();
-    const reduced = window.matchMedia(
+    const motionPreference = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
-    ).matches;
+    );
     const start = performance.now();
     const draw = (time: number) => {
       const { agents, filter, zoom, selectedId } = stateRef.current;
+      // Read the live query so an OS preference change applies without reload.
+      const reduced = motionPreference.matches;
       const t = reduced ? 0 : (time - start) / 1000;
       c.save();
       c.clearRect(0, 0, width, height);
@@ -380,14 +383,11 @@ export default function ZooCanvas({
           return;
         }
         const moving = a.status === "working";
-        const x = Math.round(a.x + (moving ? Math.sin(t * 0.65 + i) * 12 : 0)),
-          y = Math.round(a.y + (moving ? Math.cos(t * 0.8 + i) * 7 : 0));
-        const bob =
-          a.status === "success"
-            ? -Math.abs(Math.sin(t * 4)) * 9
-            : moving
-              ? Math.sin(t * 7 + i) * 1.5
-              : 0;
+        const age = Math.max(0, (Date.now() - a.statusSince) / 1000);
+        const pose = animationPose(a.status, t, age, i, reduced);
+        const x = Math.round(a.x + pose.dx),
+          y = Math.round(a.y + pose.dy);
+        const bob = Math.round(pose.bob);
         const hitArea: (typeof drawn.current)[number] = { id: a.id, x, y };
         drawn.current.push(hitArea);
         c.fillStyle = "#34472d1b";
@@ -403,16 +403,17 @@ export default function ZooCanvas({
         }
         const sprite = sprites[a.species],
           palette = palettes[a.species];
+        const eyeRow = { fox: 5, bear: 4, monkey: 4, penguin: 3, owl: 5, rabbit: 7 }[a.species];
         sprite.forEach((row, py) =>
           [...row].forEach((cell, px) => {
             if (cell !== ".")
               rect(
                 c,
-                x - 24 + px * 3,
-                y - 24 + py * 3 + bob,
+                x - 24 + px * 3 + Math.round(py < 8 ? pose.head : 0),
+                y - 24 + py * 3 + bob + Math.round(py >= 12 ? pose.feet * (px < 8 ? 1 : -1) : 0),
                 3,
                 3,
-                palette[cell],
+                palette[pose.blink && py === eyeRow && cell === "x" ? "a" : cell],
               );
           }),
         );
@@ -425,21 +426,26 @@ export default function ZooCanvas({
           c.fillText("Z", x + 24, y - 33 - ((t * 5) % 10));
         }
         if (a.status === "error") {
-          rect(c, x + 15, y - 39, 17, 17, "#e57560");
+          const alertY = Math.round(pose.alert);
+          rect(c, x + 15, y - 39 + alertY, 17, 17, "#e57560");
           c.fillStyle = "#fff6dd";
           c.font = "bold 14px monospace";
-          c.fillText("!", x + 19, y - 25);
+          c.fillText("!", x + 19, y - 25 + alertY);
         }
-        if (a.status === "success") {
+        if (pose.celebrating) {
           for (let k = 0; k < 5; k++)
             rect(
               c,
               x - 30 + k * 14,
-              y - 30 - Math.sin(t * 2 + k) * 9,
+              y - 30 - Math.sin(age * 3 + i + k) * 9,
               3,
               5,
               ["#e7ae66", "#ba9ac9", "#80b49d"][k % 3],
             );
+        } else if (a.status === "success") {
+          c.fillStyle = "#548c68";
+          c.font = "bold 17px monospace";
+          c.fillText("✓", x + 17, y - 24);
         }
         // A tiny nameplate keeps every animal identifiable.
         c.font = "600 10px ui-monospace, monospace";
