@@ -522,10 +522,10 @@ export default function ZooCanvas({
   }, []);
   return (
     <div
-      ref={wrapRef}
-      className={`canvas-wrap ${isDragging ? "is-dragging" : ""}`}
+      className="zoo-map-shell"
       onPointerLeave={() => setHoveredId(null)}
     >
+      <div ref={wrapRef} className={`canvas-wrap ${isDragging ? "is-dragging" : ""}`}>
       <canvas
         ref={canvasRef}
         aria-label="Bản đồ AI Zoo tương tác. Kéo để di chuyển, giữ Ctrl hoặc Command và cuộn để thu phóng. Dùng mục Thành viên để chọn bằng bàn phím."
@@ -612,21 +612,6 @@ export default function ZooCanvas({
           setDragging(false);
         }}
       />
-      {hovered && !isDragging && (
-        <button
-          className="agent-speech"
-          onClick={() => onSelect(hovered.id)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setHoveredId(null);
-          }}
-        >
-          <strong>
-            {hovered.name} <span>· {statusLabel[hovered.status]}</span>
-          </strong>
-          <span className="speech-task">{hovered.task}</span>
-          <span className="text-button">Mở hồ sơ thành viên →</span>
-        </button>
-      )}
       <span className="map-corner">
         GÓC KHÁM PHÁ <span>01—04</span>
       </span>
@@ -642,6 +627,22 @@ export default function ZooCanvas({
             </button>
           ))}
       </div>
+      </div>
+      {hovered && !isDragging && (
+        <button
+          className="agent-speech"
+          onClick={() => onSelect(hovered.id)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setHoveredId(null);
+          }}
+        >
+          <strong>
+            {hovered.name} <span>· {statusLabel[hovered.status]}</span>
+          </strong>
+          <span className="speech-task">{hovered.task}</span>
+          <span className="text-button">Mở hồ sơ thành viên →</span>
+        </button>
+      )}
     </div>
   );
 }
