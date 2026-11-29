@@ -1,4 +1,10 @@
-type AnimalPoint = { id: string; x: number; y: number };
+type AnimalPoint = {
+  id: string;
+  x: number;
+  y: number;
+  spriteVisible?: boolean;
+  painted?: Bounds[];
+};
 type Bounds = { left: number; top: number; right: number; bottom: number };
 
 // Match the renderer's nontransparent 3px cells, including rounded bob offsets.
@@ -25,12 +31,22 @@ export function findAnimalAtPoint(
   scale: number,
   pointerType: string,
 ): AnimalPoint | undefined {
+  // Explicit painted pixels, nameplates and bubbles beat invisible touch slop.
+  // Reverse render order resolves occlusion just as the canvas paints it.
+  for (let i = animals.length - 1; i >= 0; i--) {
+    const animal = animals[i];
+    if (animal.painted?.some((bounds) =>
+      point.x >= bounds.left && point.x < bounds.right &&
+      point.y >= bounds.top && point.y < bounds.bottom,
+    )) return animal;
+  }
   const touch = pointerType === "touch" || pointerType === "pen";
   const rx = touch ? Math.max(30, 22 / scale) : 30;
   const ry = touch ? Math.max(45, 22 / scale) : 45;
   let closest: AnimalPoint | undefined;
   let distance = Infinity;
-  for (const animal of animals) {
+  for (const animal of touch ? animals : [...animals].reverse()) {
+    if (animal.spriteVisible === false) continue;
     const dx = animal.x - point.x, dy = animal.y - point.y;
     if (Math.abs(dx) >= rx || Math.abs(dy) >= ry) continue;
     if (!touch) return animal;

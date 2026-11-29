@@ -317,6 +317,7 @@ export default function ZooCanvas({
       x: number;
        y: number;
        spriteVisible: boolean;
+       painted: { left: number; top: number; right: number; bottom: number }[];
       bubble?: { x: number; y: number; w: number; h: number };
     }[]
   >([]);
@@ -395,6 +396,7 @@ export default function ZooCanvas({
           palette = palettes[a.species];
         const hitArea: (typeof drawn.current)[number] = {
           id: a.id, x, y,
+          painted: [],
           spriteVisible: isSpriteVisible(sprite, { x: x - 24, y: y - 24 + bob }, {
             left: -ox / scale,
             top: -oy / scale,
@@ -416,7 +418,10 @@ export default function ZooCanvas({
         }
         sprite.forEach((row, py) =>
           [...row].forEach((cell, px) => {
-            if (cell !== ".")
+            if (cell !== ".") {
+              const left = Math.round(x - 24 + px * 3);
+              const top = Math.round(y - 24 + py * 3 + bob);
+              hitArea.painted.push({ left, top, right: left + 3, bottom: top + 3 });
               rect(
                 c,
                 x - 24 + px * 3,
@@ -425,6 +430,7 @@ export default function ZooCanvas({
                 3,
                 palette[cell],
               );
+            }
           }),
         );
         // Status-specific visual language, independent of color.
@@ -455,6 +461,8 @@ export default function ZooCanvas({
         // A tiny nameplate keeps every animal identifiable.
         c.font = "600 10px ui-monospace, monospace";
         const nw = c.measureText(a.name).width + 23;
+        const nameLeft = Math.round(x - nw / 2);
+        hitArea.painted.push({ left: nameLeft, top: y + 27, right: nameLeft + nw, bottom: y + 45 });
         rect(c, x - nw / 2, y + 27, nw, 18, "#ffffffe6");
         rect(c, x - nw / 2 + 5, y + 33, 5, 5, statusColors[a.status]);
         c.fillStyle = "#4c594b";
@@ -476,6 +484,9 @@ export default function ZooCanvas({
             w: bw,
             h: bh,
           };
+          const bubbleLeft = Math.round(hitArea.bubble.x);
+          const bubbleTop = Math.round(hitArea.bubble.y);
+          hitArea.painted.push({ left: bubbleLeft, top: bubbleTop, right: bubbleLeft + bw, bottom: bubbleTop + bh });
           rect(
             c,
             x - bw / 2,
@@ -579,17 +590,7 @@ export default function ZooCanvas({
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
-            const hit = [...drawn.current]
-              .reverse()
-              .find(
-                (a) =>
-                  (a.spriteVisible && Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 45) ||
-                  (a.bubble &&
-                    x >= a.bubble.x &&
-                    x <= a.bubble.x + a.bubble.w &&
-                    y >= a.bubble.y &&
-                    y <= a.bubble.y + a.bubble.h),
-              );
+            const hit = findAnimalAtPoint(drawn.current, { x, y }, tr.scale, "mouse");
             // Keep the last task readable while the pointer travels to its card.
             if (hit) setHoveredId(hit.id);
             e.currentTarget.style.cursor = hit ? "pointer" : "grab";
@@ -616,23 +617,7 @@ export default function ZooCanvas({
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
-            const touch = pointerType === "touch" || pointerType === "pen";
-            // Keep explicit bubble clicks and mouse paint order from the base;
-            // enlarged touch targets still choose the nearest visible sprite.
-            const directHit = [...drawn.current]
-              .reverse()
-              .find(
-                (a) =>
-                  (!touch && a.spriteVisible && Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 45) ||
-                  (a.bubble &&
-                    x >= a.bubble.x &&
-                    x <= a.bubble.x + a.bubble.w &&
-                    y >= a.bubble.y &&
-                    y <= a.bubble.y + a.bubble.h),
-               );
-            const hit = directHit ?? (touch ? findAnimalAtPoint(
-              drawn.current.filter((a) => a.spriteVisible), { x, y }, tr.scale, pointerType,
-            ) : undefined);
+            const hit = findAnimalAtPoint(drawn.current, { x, y }, tr.scale, pointerType);
             if (hit) onSelect(hit.id);
             else setHoveredId(null);
           }

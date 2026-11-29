@@ -29,6 +29,24 @@ test("touch selection includes the visible nameplate below an animal", () => {
   assert.equal(findAnimalAtPoint(animals, { x: 100, y: 139 }, 2, "touch")?.id, "scout");
 });
 
+test("foreground sprite pixels beat a covered speech bubble", () => {
+  const layered = [
+    { id: "speaker", x: 100, y: 160, painted: [{ left: 70, top: 85, right: 170, bottom: 120 }] },
+    { id: "foreground", x: 150, y: 100, painted: [{ left: 147, top: 97, right: 153, bottom: 103 }] },
+  ];
+  assert.equal(findAnimalAtPoint(layered, { x: 150, y: 100 }, 0.25, "touch")?.id, "foreground");
+  assert.equal(findAnimalAtPoint(layered, { x: 80, y: 90 }, 0.25, "touch")?.id, "speaker");
+});
+
+test("an explicit nameplate tap beats a closer neighboring center", () => {
+  const neighbors = [
+    { id: "otto", x: 100, y: 100, painted: [{ left: 75, top: 127, right: 125, bottom: 145 }] },
+    { id: "pebble", x: 125, y: 160, painted: [{ left: 100, top: 187, right: 150, bottom: 205 }] },
+  ];
+  assert.equal(findAnimalAtPoint(neighbors, { x: 120, y: 139 }, 0.25, "touch")?.id, "otto");
+  assert.equal(findAnimalAtPoint(neighbors, { x: 160, y: 145 }, 0.25, "touch")?.id, "pebble");
+});
+
 test("only actually painted sprite pixels inside the viewport are selectable", () => {
   const viewport = { left: 0, top: 0, right: 300, bottom: 600 };
   for (const origin of [
