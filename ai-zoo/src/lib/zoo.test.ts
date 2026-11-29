@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { applyEvent, initialAgents, makeEvent, parseEvent } from "./zoo";
+
+test("untrusted realtime payloads must follow the agent event contract", () => {
+  const event = {
+    agent_id: "agent-scout",
+    status: "working",
+    log_message: "Searching creators",
+  };
+  assert.deepEqual(parseEvent(event), event);
+  for (const invalid of [
+    null,
+    "hello",
+    {},
+    { ...event, status: "unknown" },
+    { ...event, agent_id: 42 },
+    { ...event, log_message: " " },
+    { ...event, log_message: "a".repeat(501) },
+  ])
+    assert.equal(parseEvent(invalid), null);
+});
+
+test("events update only their resident and retain a bounded newest-first log", () => {
+  const agents = initialAgents(1000);
+  let result = applyEvent(
+    agents,
+    {
+      agent_id: agents[0].id,
+      status: "working",
+      log_message: "Starting discovery",
+    },
+    2000,
+  );
+  assert.equal(agents[0].task, "Finding creators in your niche…");
+  assert.equal(result[0].executions, agents[0].executions + 1);
+  assert.equal(result[0].tokens, agents[0].tokens + 128);
+  assert.equal(result[1], agents[1]);
+  result = applyEvent(
+    result,
+    {
+      agent_id: agents[0].id,
+      status: "success",
+      log_message: "Found creators",
+    },
+    3000,
+  );
+  assert.equal(result[0].completed, agents[0].completed + 1);
+  assert.equal(result[0].logs[0].message, "Found creators");
+  for (let i = 0; i < 150; i++)
+    result = applyEvent(
+      result,
+      { agent_id: agents[0].id, status: "idle", log_message: `Event ${i}` },
+      4000 + i,
+    );
+  assert.equal(result[0].logs.length, 100);
+  assert.equal(result[0].logs[0].message, "Event 149");
+  assert.equal(new Set(result[0].logs.map((log) => log.id)).size, 100);
+  assert.deepEqual(
+    applyEvent(agents, {
+      agent_id: "unknown",
+      status: "error",
+      log_message: "Ignored",
+    }),
+    agents,
+  );
+});
+
+test("mock tasks complete, rest, restart and can surface retryable errors", () => {
+  const agents = initialAgents(1000);
+  assert.equal(makeEvent(agents[0], () => 0.5).status, "success");
+  assert.equal(makeEvent(agents[0], () => 0.99).status, "error");
+  assert.equal(
+    makeEvent({ ...agents[0], status: "success" }, () => 0.5).status,
+    "idle",
+  );
+  assert.equal(
+    makeEvent({ ...agents[0], status: "error" }, () => 0.5).status,
+    "working",
+  );
+  assert.equal(
+    makeEvent({ ...agents[0], status: "idle" }, () => 0.5).status,
+    "working",
+  );
+  assert.equal(makeEvent(agents[0], () => 0.5, "error").status, "error");
+});

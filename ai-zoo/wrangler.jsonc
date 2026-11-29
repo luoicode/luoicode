@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-zoo",
+  "main": ".deploy/worker.mjs",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": true,
+}
