@@ -511,7 +511,7 @@ export default function ZooCanvas({
           if (drag.current) {
             const dx = e.clientX - drag.current.start.x,
               dy = e.clientY - drag.current.start.y;
-            if (Math.abs(dx) + Math.abs(dy) > 5) {
+            if (drag.current.moved || Math.abs(dx) + Math.abs(dy) > 5) {
               drag.current.moved = true;
               setDragging(true);
               pan.current = mapCamera(
@@ -523,6 +523,9 @@ export default function ZooCanvas({
                 stateRef.current.zoom,
                 { x: drag.current.origin.x + dx, y: drag.current.origin.y + dy },
               ).pan;
+              // Discard overshoot at the boundary so reversing never feels stuck.
+              drag.current.origin = pan.current;
+              drag.current.start = { x: e.clientX, y: e.clientY };
             }
           } else {
             const b = e.currentTarget.getBoundingClientRect(),
