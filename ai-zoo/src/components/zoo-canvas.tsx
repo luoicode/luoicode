@@ -509,7 +509,6 @@ export default function ZooCanvas({
         ref={canvasRef}
         aria-label="Interactive pixel-art AI Zoo. Drag to pan, scroll to zoom. Select an agent from the Agents panel for keyboard access."
         onPointerDown={(e) => {
-          setHoveredId(null);
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = {
             start: { x: e.clientX, y: e.clientY },
@@ -522,6 +521,7 @@ export default function ZooCanvas({
             const dx = e.clientX - drag.current.start.x,
               dy = e.clientY - drag.current.start.y;
             if (Math.abs(dx) + Math.abs(dy) > 5) {
+              setHoveredId(null);
               drag.current.moved = true;
               setDragging(true);
               pan.current = {
