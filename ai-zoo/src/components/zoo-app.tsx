@@ -52,6 +52,7 @@ import {
   habitats,
   initialAgents,
   matchesAgentSearch,
+  matchesSearch,
   makeEvent,
   parseEvent,
   statuses,
@@ -291,7 +292,7 @@ export default function ZooApp() {
     [agents, filter],
   );
   const journalLogs = logs.filter(({ agent, log }) =>
-    `${agent.name} ${log.message}`.toLocaleLowerCase("vi").includes(search.toLocaleLowerCase("vi")),
+    matchesSearch(`${agent.name} ${log.message}`, search),
   );
   useEffect(() => {
     if (drawerTab === "activity" && selectedLog) {
