@@ -49,7 +49,8 @@ export default {
   if(gzip)headers.set('Content-Encoding','gzip');
   if(request.method==='HEAD')return new Response(null,{status,headers});
   const body=gzip?bytes:new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Response(body,{status,headers});
+  // Workers otherwise compresses the already-gzipped body a second time.
+  return new Response(body,{status,headers,encodeBody:gzip?'manual':'automatic'});
  }
 };`;
 await mkdir(".deploy", { recursive: true });
