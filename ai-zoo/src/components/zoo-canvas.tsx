@@ -582,7 +582,6 @@ export default function ZooCanvas({
       {hovered && !isDragging && (
         <button
           className="agent-speech"
-          aria-label={`Inspect ${hovered.name}: ${hovered.task}`}
           onClick={() => onSelect(hovered.id)}
           onKeyDown={(event) => {
             if (event.key === "Escape") setHoveredId(null);
