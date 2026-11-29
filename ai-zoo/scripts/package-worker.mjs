@@ -1,7 +1,7 @@
 // A portable, dependency-free Worker bundle for this static Next.js export.
 // Files are gzip-compressed at build time, not during a request.
 import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
-import { extname, join, relative } from "node:path";
+import { extname, join, relative, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 
@@ -24,7 +24,7 @@ async function walk(dir) {
     if (file.isDirectory()) await walk(path);
     else {
       const bytes = await readFile(path);
-      assets["/" + relative("out", path)] = {
+      assets["/" + relative("out", path).split(sep).join("/")] = {
         type: types[extname(path)] || "application/octet-stream",
         etag: createHash("sha256").update(bytes).digest("hex").slice(0, 20),
         data: gzipSync(bytes, { level: 9 }).toString("base64"),
