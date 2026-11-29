@@ -1,6 +1,9 @@
 export const statuses = ["working", "idle", "error", "success"] as const;
 export type Status = (typeof statuses)[number];
 export type Species = "fox" | "bear" | "monkey" | "penguin" | "owl" | "rabbit";
+export const speciesLabel: Record<Species, string> = {
+  fox: "cáo", bear: "gấu", monkey: "khỉ", penguin: "chim cánh cụt", owl: "cú mèo", rabbit: "thỏ",
+};
 export type HabitatId = "safari" | "den" | "aquarium" | "aviary";
 export type Log = {
   id: string;
@@ -17,6 +20,7 @@ export type Agent = {
   habitat: HabitatId;
   status: Status;
   task: string;
+  statusSince: number;
   tokens: number;
   executions: number;
   completed: number;
@@ -44,51 +48,51 @@ export const habitats: {
 }[] = [
   {
     id: "safari",
-    name: "KOC Hunter Safari",
-    short: "KOC Safari",
+    name: "Khu săn KOC",
+    short: "Săn KOC",
     color: "#d6a259",
     icon: "01",
     x: 60,
     y: 70,
     w: 450,
     h: 248,
-    description: "On the trail of your next great creator.",
+    description: "Tìm nhà sáng tạo phù hợp cho chiến dịch tiếp theo.",
   },
   {
     id: "den",
-    name: "Content Generator Den",
-    short: "Content Den",
+    name: "Xưởng nội dung",
+    short: "Nội dung",
     color: "#a591c8",
     icon: "02",
     x: 560,
     y: 70,
     w: 450,
     h: 248,
-    description: "Where wild ideas become great stories.",
+    description: "Biến ý tưởng thành những câu chuyện cuốn hút.",
   },
   {
     id: "aquarium",
-    name: "Analytics Aquarium",
-    short: "Analytics",
+    name: "Thủy cung dữ liệu",
+    short: "Dữ liệu",
     color: "#74b4c5",
     icon: "03",
     x: 60,
     y: 376,
     w: 450,
     h: 248,
-    description: "Diving deep. Making waves with data.",
+    description: "Khám phá dữ liệu, tìm ra điều đáng chú ý.",
   },
   {
     id: "aviary",
-    name: "Support Aviary",
-    short: "Support",
+    name: "Vườn chim hỗ trợ",
+    short: "Hỗ trợ",
     color: "#8eae73",
     icon: "04",
     x: 560,
     y: 376,
     w: 450,
     h: 248,
-    description: "A friendly little flock, always here to help.",
+    description: "Đội hỗ trợ thân thiện, luôn sẵn sàng giúp bạn.",
   },
 ];
 const specs: [
@@ -103,130 +107,130 @@ const specs: [
 ][] = [
   [
     "Scout",
-    "Creator discovery",
+    "Tìm nhà sáng tạo",
     "fox",
     "safari",
     "working",
-    "Finding creators in your niche…",
+    "Đang tìm nhà sáng tạo phù hợp…",
     210,
     198,
   ],
   [
     "Milo",
-    "Profile enrichment",
+    "Bổ sung hồ sơ",
     "monkey",
     "safari",
     "working",
-    "Enriching 24 creator profiles",
+    "Đang bổ sung 24 hồ sơ nhà sáng tạo",
     355,
     240,
   ],
   [
     "Maple",
-    "Partnership outreach",
+    "Kết nối đối tác",
     "bear",
     "safari",
     "idle",
-    "Waiting for the next adventure",
+    "Sẵn sàng cho nhiệm vụ tiếp theo",
     415,
     161,
   ],
   [
     "Cleo",
-    "Copywriter",
+    "Viết nội dung",
     "fox",
     "den",
     "working",
-    "Writing something worth reading…",
+    "Đang viết nội dung thật cuốn hút…",
     691,
     200,
   ],
   [
     "Bramble",
-    "Creative director",
+    "Định hướng sáng tạo",
     "bear",
     "den",
     "success",
-    "Campaign brief is ready!",
+    "Đã hoàn thành đề bài chiến dịch!",
     857,
     244,
   ],
   [
     "Coco",
-    "Social content",
+    "Nội dung mạng xã hội",
     "monkey",
     "den",
     "idle",
-    "Dreaming up the next big idea",
+    "Đang ấp ủ ý tưởng mới",
     932,
     159,
   ],
   [
     "Pip",
-    "Data analyst",
+    "Phân tích dữ liệu",
     "penguin",
     "aquarium",
     "working",
-    "Crunching this week’s numbers",
+    "Đang phân tích số liệu tuần này",
     203,
     518,
   ],
   [
     "Pebble",
-    "Report builder",
+    "Lập báo cáo",
     "penguin",
     "aquarium",
     "idle",
-    "Taking a well-earned ice break",
+    "Đang nghỉ ngơi sau giờ làm",
     390,
     538,
   ],
   [
     "Otto",
-    "Data pipeline",
+    "Xử lý dữ liệu",
     "bear",
     "aquarium",
     "error",
-    "API rate limit reached. Needs a retry.",
+    "API đã hết lượt truy cập. Cần thử lại.",
     420,
     453,
   ],
   [
     "Olive",
-    "Customer support",
+    "Chăm sóc khách hàng",
     "owl",
     "aviary",
     "working",
-    "Helping a customer find their way",
+    "Đang giải đáp thắc mắc của khách hàng",
     706,
     504,
   ],
   [
     "Juniper",
-    "Knowledge keeper",
+    "Quản lý tri thức",
     "rabbit",
     "aviary",
     "idle",
-    "All caught up. Ears on standby.",
+    "Đã xử lý xong, đang chờ việc mới.",
     868,
     551,
   ],
   [
     "Wren",
-    "Ticket triage",
+    "Phân loại yêu cầu",
     "owl",
     "aviary",
     "working",
-    "Sorting the newest support tickets",
+    "Đang phân loại yêu cầu hỗ trợ mới",
     938,
     461,
   ],
 ];
 export const statusLabel: Record<Status, string> = {
-  working: "Working",
-  idle: "Resting",
-  error: "Needs help",
-  success: "Task complete",
+  working: "Đang làm việc",
+  idle: "Đang nghỉ",
+  error: "Cần hỗ trợ",
+  success: "Hoàn thành",
 };
 export function initialAgents(now = Date.now()): Agent[] {
   return specs.map(([name, role, species, habitat, status, task, x, y], i) => ({
@@ -237,6 +241,7 @@ export function initialAgents(now = Date.now()): Agent[] {
     habitat,
     status,
     task,
+    statusSince: now,
     x,
     y,
     tokens: 4200 + i * 1739,
@@ -256,28 +261,28 @@ export function initialAgents(now = Date.now()): Agent[] {
 }
 export const tasks: Record<HabitatId, string[]> = {
   safari: [
-    "Scanning 120 creator profiles",
-    "Checking audience engagement",
-    "Scoring brand-fit signals",
-    "Preparing an outreach shortlist",
+    "Đang xem 120 hồ sơ nhà sáng tạo",
+    "Đang kiểm tra tương tác khán giả",
+    "Đang chấm điểm phù hợp thương hiệu",
+    "Đang lập danh sách đối tác tiềm năng",
   ],
   den: [
-    "Drafting your next campaign",
-    "Polishing the final headline",
-    "Turning a brief into a story",
-    "Creating 3 social variations",
+    "Đang phác thảo chiến dịch tiếp theo",
+    "Đang trau chuốt tiêu đề",
+    "Đang biến đề bài thành câu chuyện",
+    "Đang tạo 3 phiên bản bài đăng",
   ],
   aquarium: [
-    "Fetching fresh campaign metrics",
-    "Looking for patterns in the data",
-    "Building the weekly report",
-    "Calculating conversion rates",
+    "Đang lấy số liệu chiến dịch mới",
+    "Đang tìm xu hướng trong dữ liệu",
+    "Đang lập báo cáo hằng tuần",
+    "Đang tính tỷ lệ chuyển đổi",
   ],
   aviary: [
-    "Reading a new support request",
-    "Searching the knowledge base",
-    "Drafting a helpful reply",
-    "Routing a ticket to the right team",
+    "Đang đọc yêu cầu hỗ trợ mới",
+    "Đang tìm trong kho tri thức",
+    "Đang soạn câu trả lời",
+    "Đang chuyển yêu cầu tới đúng nhóm",
   ],
 };
 export function makeEvent(
@@ -302,10 +307,10 @@ export function makeEvent(
       status === "working"
         ? messages[Math.floor(random() * messages.length) % messages.length]
         : status === "success"
-          ? "Task complete. Another little win!"
+          ? "Nhiệm vụ hoàn tất. Thêm một thành công!"
           : status === "error"
-            ? "Tool timed out. Ready to retry."
-            : "Taking a breather. Ready when you are.",
+            ? "Công cụ hết thời gian chờ. Có thể thử lại."
+            : "Đang nghỉ ngơi. Sẵn sàng khi bạn cần.",
   };
 }
 export function parseEvent(value: unknown): ZooEvent | null {
@@ -337,6 +342,7 @@ export function applyEvent(
           ...agent,
           status: event.status,
           task: event.log_message,
+          statusSince: agent.status === event.status ? agent.statusSince : now,
           tokens:
             agent.tokens +
             (event.status === "working"
@@ -363,11 +369,21 @@ export function applyEvent(
 export function compact(n: number) {
   return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
 }
+export function matchesSearch(text: string, query: string) {
+  const normalize = (value: string) => value.normalize("NFC").toLocaleLowerCase("vi");
+  return normalize(text).includes(normalize(query.trim()));
+}
+export function matchesAgentSearch(agent: Agent, query: string) {
+  return matchesSearch(
+    `${agent.name} ${agent.role} ${agent.status} ${statusLabel[agent.status]} ${speciesLabel[agent.species]}`,
+    query,
+  );
+}
 export function elapsed(time: number, now: number) {
   const secs = Math.max(0, Math.floor((now - time) / 1000));
   return secs < 5
-    ? "just now"
+    ? "vừa xong"
     : secs < 60
-      ? `${secs}s ago`
-      : `${Math.floor(secs / 60)}m ago`;
+      ? `${secs} giây trước`
+      : `${Math.floor(secs / 60)} phút trước`;
 }

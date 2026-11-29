@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { habitats, statusLabel, type Agent, type HabitatId } from "@/lib/zoo";
 import { palettes, sprites } from "@/lib/sprites";
 import { findAnimalAtPoint, isSpriteVisible } from "@/lib/map-hit-test";
+import { animationPose } from "@/lib/animation";
 import { speechPreview } from "@/lib/speech";
 import {
   changeMapZoom,
@@ -267,7 +268,7 @@ function drawStatic(c: CanvasRenderingContext2D) {
   c.font = "10px ui-monospace, monospace";
   c.fillStyle = "#7e8d6c";
   c.textAlign = "center";
-  c.fillText("BIG IDEAS. WILD LITTLE AGENTS.", W / 2, 667);
+  c.fillText("THẾ GIỚI NHỎ. Ý TƯỞNG LỚN.", W / 2, 667);
   c.textAlign = "left";
   // Entrance and path markers.
   [36, 1041].forEach((x) => {
@@ -361,12 +362,14 @@ export default function ZooCanvas({
     const observer = new ResizeObserver(resize);
     observer.observe(wrap);
     resize();
-    const reduced = window.matchMedia(
+    const motionPreference = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
-    ).matches;
+    );
     const start = performance.now();
     const draw = (time: number) => {
       const { agents, filter, zoom, selectedId } = stateRef.current;
+      // Read the live query so an OS preference change applies without reload.
+      const reduced = motionPreference.matches;
       const t = reduced ? 0 : (time - start) / 1000;
       c.save();
       c.clearRect(0, 0, width, height);
@@ -384,14 +387,11 @@ export default function ZooCanvas({
           return;
         }
         const moving = a.status === "working";
-        const x = Math.round(a.x + (moving ? Math.sin(t * 0.65 + i) * 12 : 0)),
-          y = Math.round(a.y + (moving ? Math.cos(t * 0.8 + i) * 7 : 0));
-        const bob =
-          a.status === "success"
-            ? -Math.abs(Math.sin(t * 4)) * 9
-            : moving
-              ? Math.sin(t * 7 + i) * 1.5
-              : 0;
+        const age = Math.max(0, (Date.now() - a.statusSince) / 1000);
+        const pose = animationPose(a.status, t, age, i, reduced);
+        const x = Math.round(a.x + pose.dx),
+          y = Math.round(a.y + pose.dy);
+        const bob = Math.round(pose.bob);
         const sprite = sprites[a.species],
           palette = palettes[a.species];
         const hitArea: (typeof drawn.current)[number] = {
@@ -402,7 +402,7 @@ export default function ZooCanvas({
             top: -oy / scale,
             right: (width - ox) / scale,
             bottom: (height - oy) / scale,
-          }),
+          }, pose),
         };
         drawn.current.push(hitArea);
         c.fillStyle = "#34472d1b";
@@ -416,19 +416,20 @@ export default function ZooCanvas({
           c.strokeRect(x - 29, y - 29, 58, 58);
           c.setLineDash([]);
         }
+        const eyeRow = { fox: 5, bear: 4, monkey: 4, penguin: 3, owl: 5, rabbit: 7 }[a.species];
         sprite.forEach((row, py) =>
           [...row].forEach((cell, px) => {
             if (cell !== ".") {
-              const left = Math.round(x - 24 + px * 3);
-              const top = Math.round(y - 24 + py * 3 + bob);
+              const left = Math.round(x - 24 + px * 3 + Math.round(py < 8 ? pose.head : 0));
+              const top = Math.round(y - 24 + py * 3 + bob + Math.round(py >= 12 ? pose.feet * (px < 8 ? 1 : -1) : 0));
               hitArea.painted.push({ left, top, right: left + 3, bottom: top + 3 });
               rect(
                 c,
-                x - 24 + px * 3,
-                y - 24 + py * 3 + bob,
+                left,
+                top,
                 3,
                 3,
-                palette[cell],
+                palette[pose.blink && py === eyeRow && cell === "x" ? "a" : cell],
               );
             }
           }),
@@ -442,21 +443,26 @@ export default function ZooCanvas({
           c.fillText("Z", x + 24, y - 33 - ((t * 5) % 10));
         }
         if (a.status === "error") {
-          rect(c, x + 15, y - 39, 17, 17, "#e57560");
+          const alertY = Math.round(pose.alert);
+          rect(c, x + 15, y - 39 + alertY, 17, 17, "#e57560");
           c.fillStyle = "#fff6dd";
           c.font = "bold 14px monospace";
-          c.fillText("!", x + 19, y - 25);
+          c.fillText("!", x + 19, y - 25 + alertY);
         }
-        if (a.status === "success") {
+        if (pose.celebrating) {
           for (let k = 0; k < 5; k++)
             rect(
               c,
               x - 30 + k * 14,
-              y - 30 - Math.sin(t * 2 + k) * 9,
+              y - 30 - Math.sin(age * 3 + i + k) * 9,
               3,
               5,
               ["#e7ae66", "#ba9ac9", "#80b49d"][k % 3],
             );
+        } else if (a.status === "success") {
+          c.fillStyle = "#548c68";
+          c.font = "bold 17px monospace";
+          c.fillText("✓", x + 17, y - 24);
         }
         // A tiny nameplate keeps every animal identifiable.
         c.font = "600 10px ui-monospace, monospace";
@@ -544,13 +550,13 @@ export default function ZooCanvas({
   }, []);
   return (
     <div
-      ref={wrapRef}
-      className={`canvas-wrap ${isDragging ? "is-dragging" : ""}`}
+      className="zoo-map-shell"
       onPointerLeave={() => setHoveredId(null)}
     >
+      <div ref={wrapRef} className={`canvas-wrap ${isDragging ? "is-dragging" : ""}`}>
       <canvas
         ref={canvasRef}
-        aria-label="Interactive pixel-art AI Zoo. Drag to pan, Ctrl or Command plus scroll to zoom. Select an agent from the Agents panel for keyboard access."
+        aria-label="Bản đồ AI Zoo tương tác. Kéo để di chuyển, giữ Ctrl hoặc Command và cuộn để thu phóng. Dùng mục Thành viên để chọn bằng bàn phím."
         onPointerDown={(e) => {
           pendingTap.current = null;
           if (e.button !== 0) return;
@@ -623,6 +629,22 @@ export default function ZooCanvas({
           }
         }}
       />
+      <span className="map-corner">
+        GÓC KHÁM PHÁ <span>01—04</span>
+      </span>
+      <span className="map-compass" aria-hidden="true">
+        N<span>↑</span>
+      </span>
+      <div className="sr-only">
+        {agents
+          .filter((a) => filter === "all" || a.habitat === filter)
+          .map((a) => (
+            <button key={a.id} onClick={() => onSelect(a.id)}>
+              Xem {a.name}, {statusLabel[a.status]}
+            </button>
+          ))}
+      </div>
+      </div>
       {hovered && !isDragging && (
         <button
           className="agent-speech"
@@ -635,24 +657,9 @@ export default function ZooCanvas({
             {hovered.name} <span>· {statusLabel[hovered.status]}</span>
           </strong>
           <span className="speech-task">{hovered.task}</span>
-          <span className="text-button">Open agent details →</span>
+          <span className="text-button">Mở hồ sơ thành viên →</span>
         </button>
       )}
-      <span className="map-corner">
-        FIELD VIEW <span>01—04</span>
-      </span>
-      <span className="map-compass" aria-hidden="true">
-        N<span>↑</span>
-      </span>
-      <div className="sr-only">
-        {agents
-          .filter((a) => filter === "all" || a.habitat === filter)
-          .map((a) => (
-            <button key={a.id} onClick={() => onSelect(a.id)}>
-              Inspect {a.name}, {statusLabel[a.status]}
-            </button>
-          ))}
-      </div>
     </div>
   );
 }

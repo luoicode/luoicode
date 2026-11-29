@@ -63,3 +63,12 @@ test("only actually painted sprite pixels inside the viewport are selectable", (
   assert.equal(isSpriteVisible(["..x"], { x: -9, y: 100 }, viewport), false);
   assert.equal(isSpriteVisible(["..x"], { x: -8, y: 100 }, viewport), true);
 });
+
+test("edge visibility follows animated head and feet offsets", () => {
+  const viewport = { left: 0, top: 0, right: 300, bottom: 600 };
+  assert.equal(isSpriteVisible(["x"], { x: -3, y: 100 }, viewport), false);
+  assert.equal(isSpriteVisible(["x"], { x: -3, y: 100 }, viewport, { head: 1, feet: 0 }), true);
+  const foot = [...Array(12).fill("."), "x"];
+  assert.equal(isSpriteVisible(foot, { x: 100, y: -39 }, viewport), false);
+  assert.equal(isSpriteVisible(foot, { x: 100, y: -39 }, viewport, { head: 0, feet: 1 }), true);
+});

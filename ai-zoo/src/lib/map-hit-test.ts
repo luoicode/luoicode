@@ -13,11 +13,12 @@ export function isSpriteVisible(
   sprite: string[],
   origin: { x: number; y: number },
   viewport: Bounds,
+  pose: { head: number; feet: number } = { head: 0, feet: 0 },
 ): boolean {
   return sprite.some((row, py) => [...row].some((cell, px) => {
     if (cell === ".") return false;
-    const left = Math.round(origin.x + px * 3);
-    const top = Math.round(origin.y + py * 3);
+    const left = Math.round(origin.x + px * 3 + Math.round(py < 8 ? pose.head : 0));
+    const top = Math.round(origin.y + py * 3 + Math.round(py >= 12 ? pose.feet * (px < 8 ? 1 : -1) : 0));
     return left < viewport.right && left + 3 > viewport.left &&
       top < viewport.bottom && top + 3 > viewport.top;
   }));

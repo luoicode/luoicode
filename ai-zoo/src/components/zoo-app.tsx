@@ -51,10 +51,13 @@ import {
   elapsed,
   habitats,
   initialAgents,
+  matchesAgentSearch,
+  matchesSearch,
   makeEvent,
   parseEvent,
   statuses,
   statusLabel,
+  speciesLabel,
   type Agent,
   type HabitatId,
   type Log,
@@ -63,7 +66,9 @@ import {
 } from "@/lib/zoo";
 import PixelAvatar from "./pixel-avatar";
 import ZooCanvas from "./zoo-canvas";
+import { createSimulation } from "@/lib/simulation";
 import { changeMapZoom } from "@/lib/map-camera";
+import { TutorialWelcome, TutorialComplete, TutorialMission } from "./zoo-tutorial";
 
 type View = "map" | "agents" | "activity";
 function StatusPill({ status }: { status: Status }) {
@@ -137,7 +142,7 @@ function LogRow({
     <button
       className={`log-row ${full ? "full-log" : ""}`}
       onClick={onClick}
-      aria-label={`Inspect ${agent.name}: ${log.message}`}
+      aria-label={`Xem ${agent.name}: ${log.message}`}
     >
       <span className={`feed-avatar habitat-${agent.habitat}`}>
         <PixelAvatar species={agent.species} size={31} />
@@ -183,6 +188,9 @@ export default function ZooApp() {
     [guide, setGuide] = useState(false),
     [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const [tutorialStep, setTutorialStep] = useState<0 | 1 | 2 | 3 | 4 | null>(null);
+  const tutorialPlayback = useRef(true);
+  const tutorialTarget = useRef("agent-scout");
   const pageTitle = useRef<HTMLHeadingElement>(null);
   const [source, setSource] = useState<"simulation" | "websocket">(
       "simulation",
@@ -195,8 +203,37 @@ export default function ZooApp() {
   const socket = useRef<WebSocket | null>(null),
     agentsRef = useRef(agents),
     sourceRef = useRef(source);
+  const simulation = useRef<ReturnType<typeof createSimulation> | null>(null);
+  if (!simulation.current) simulation.current = createSimulation();
   agentsRef.current = agents;
   sourceRef.current = source;
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("ai-zoo-tutorial-v1") === "done") return;
+    } catch { /* Private browsers may not allow persistent storage. */ }
+    setTutorialStep(0);
+    setPlaying(false);
+  }, []);
+  function finishTutorial() {
+    try { localStorage.setItem("ai-zoo-tutorial-v1", "done"); } catch { /* The tour remains usable without storage. */ }
+    setTutorialStep(null);
+    setPlaying(tutorialPlayback.current);
+  }
+  function openTutorial() {
+    tutorialPlayback.current = playing;
+    setPlaying(false);
+    setGuide(false);
+    setSettings(false);
+    setSelectedId(null);
+    setShowEvents(false);
+    setTutorialStep(0);
+  }
+  function chooseHabitat(habitat: HabitatId | "all") {
+    setFilter(habitat);
+    setZoom(1);
+    setEventTarget("random");
+    if (habitat !== "all") setTutorialStep((step) => step === 1 ? 2 : step);
+  }
   useEffect(() => {
     const time = Date.now();
     setAgents(initialAgents(time));
@@ -212,21 +249,27 @@ export default function ZooApp() {
   }, []);
   useEffect(() => {
     if (!playing || source !== "simulation") return;
+    let previous = performance.now();
     const timer = setInterval(() => {
+      const time = performance.now();
+      // Do not replay a burst of missed events after a background-tab sleep.
+      const delta = Math.min(1000, time - previous) * speed;
+      previous = time;
       const list = agentsRef.current;
       if (!list.length) return;
-      const agent = list[Math.floor(Math.random() * list.length)];
-      dispatch(makeEvent(agent));
-    }, 4500 / speed);
+      const events = simulation.current!(list, delta);
+      if (events.length) {
+        const now = Date.now();
+        setAgents((prev) => events.reduce((next, event) => applyEvent(next, event, now), prev));
+      }
+    }, 500);
     return () => clearInterval(timer);
-  }, [playing, speed, source, dispatch]);
+  }, [playing, speed, source]);
   const selected = agents.find((a) => a.id === selectedId);
   const filtered = agents.filter(
     (a) =>
       (filter === "all" || a.habitat === filter) &&
-      `${a.name} ${a.role} ${a.status}`
-        .toLowerCase()
-        .includes(search.toLowerCase()),
+      matchesAgentSearch(a, search),
   );
   const roster =
     view === "agents"
@@ -249,7 +292,7 @@ export default function ZooApp() {
     [agents, filter],
   );
   const journalLogs = logs.filter(({ agent, log }) =>
-    `${agent.name} ${log.message}`.toLowerCase().includes(search.toLowerCase()),
+    matchesSearch(`${agent.name} ${log.message}`, search),
   );
   useEffect(() => {
     if (drawerTab === "activity" && selectedLog) {
@@ -266,6 +309,8 @@ export default function ZooApp() {
     setSelectedLog(log ?? null);
     setDrawerTab(log ? "activity" : "overview");
     setSelectedId(id);
+    tutorialTarget.current = id;
+    setTutorialStep((step) => step === 2 ? 3 : step);
   };
   const changeZoom = useCallback(
     (delta: number) => setZoom((z) => changeMapZoom(z, delta)),
@@ -279,7 +324,13 @@ export default function ZooApp() {
       id === "random"
         ? pool[Math.floor(Math.random() * pool.length)]
         : agentsRef.current.find((a) => a.id === id);
-    if (agent) dispatch(makeEvent(agent, Math.random, status));
+    if (agent) {
+      dispatch(makeEvent(agent, Math.random, status));
+      if (tutorialStep === 3) {
+        setSelectedId(null);
+        setTutorialStep(4);
+      }
+    }
     setShowEvents(false);
   }
   function disconnect() {
@@ -297,24 +348,24 @@ export default function ZooApp() {
       url = new URL(endpoint);
       if (!["ws:", "wss:"].includes(url.protocol)) throw new Error();
       if (location.protocol === "https:" && url.protocol !== "wss:") {
-        setConnectionNote("Use a secure wss:// URL on this HTTPS site.");
+        setConnectionNote("Trang HTTPS này cần địa chỉ bảo mật wss://.");
         return;
       }
     } catch {
-      setConnectionNote("Enter a valid ws:// or wss:// endpoint.");
+      setConnectionNote("Nhập địa chỉ ws:// hoặc wss:// hợp lệ.");
       return;
     }
     socket.current?.close();
     setSource("websocket");
     setConnection("connecting");
-    setConnectionNote("Connecting to your event stream…");
+    setConnectionNote("Đang kết nối luồng sự kiện…");
     let ws: WebSocket;
     try {
       ws = new WebSocket(url);
     } catch {
       setConnection("error");
       setConnectionNote(
-        "Could not open this endpoint. Check the URL and try again.",
+        "Không mở được kết nối. Kiểm tra địa chỉ rồi thử lại.",
       );
       return;
     }
@@ -322,21 +373,21 @@ export default function ZooApp() {
     ws.onopen = () => {
       if (socket.current !== ws) return;
       setConnection("connected");
-      setConnectionNote("Connected. Waiting for agent events.");
+      setConnectionNote("Đã kết nối. Đang chờ sự kiện của trợ lý.");
     };
     ws.onmessage = (e) => {
       if (socket.current !== ws) return;
       try {
         const event = parseEvent(JSON.parse(e.data));
         if (!event || !agentsRef.current.some((a) => a.id === event.agent_id)) {
-          setConnectionNote("Ignored an invalid event or unknown agent_id.");
+          setConnectionNote("Đã bỏ qua sự kiện không hợp lệ hoặc agent_id không tồn tại.");
           return;
         }
         dispatch(event);
-        setConnectionNote(`Last update: ${event.agent_id}`);
+        setConnectionNote(`Cập nhật mới: ${event.agent_id}`);
       } catch {
         setConnectionNote(
-          "Ignored a message that was not a valid JSON agent event.",
+          "Đã bỏ qua tin nhắn không đúng định dạng JSON sự kiện.",
         );
       }
     };
@@ -344,14 +395,14 @@ export default function ZooApp() {
       if (socket.current !== ws) return;
       setConnection("error");
       setConnectionNote(
-        "Connection failed. Check your server or switch back to simulation.",
+        "Kết nối thất bại. Kiểm tra máy chủ hoặc quay lại mô phỏng.",
       );
     };
     ws.onclose = () => {
       if (socket.current !== ws) return;
       setConnection((c) => (c === "error" ? "error" : "disconnected"));
       setConnectionNote(
-        "Stream disconnected. Reconnect or switch back to simulation.",
+        "Luồng đã ngắt. Kết nối lại hoặc quay về mô phỏng.",
       );
     };
   }
@@ -364,11 +415,11 @@ export default function ZooApp() {
   }, []);
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar" aria-label="Main navigation">
+    <div className={`app-shell ${tutorialStep !== null ? "tutorial-active" : ""}`}>
+      <aside className="sidebar" aria-label="Điều hướng chính">
         <a
           href="#"
-          aria-label="AI Zoo home"
+          aria-label="Trang chủ AI Zoo"
           className="brand-mark"
           onClick={(e) => {
             e.preventDefault();
@@ -381,9 +432,9 @@ export default function ZooApp() {
         <nav>
           {(
             [
-              { id: "map", label: "Zoo map", icon: Trees },
-              { id: "agents", label: "Residents", icon: Users },
-              { id: "activity", label: "Activity", icon: Activity },
+              { id: "map", label: "Bản đồ", icon: Trees },
+              { id: "agents", label: "Thành viên", icon: Users },
+              { id: "activity", label: "Hoạt động", icon: Activity },
             ] as const
           ).map((item) => (
             <button
@@ -405,25 +456,25 @@ export default function ZooApp() {
         <div className="sidebar-bottom">
           <button
             className="nav-button"
-            title="Field guide"
-            aria-label="Field guide"
+            title="Hướng dẫn"
+            aria-label="Hướng dẫn"
             onClick={() => setGuide(true)}
           >
             <CircleHelp size={21} />
-            <span>Field guide</span>
+            <span>Hướng dẫn</span>
           </button>
           <button
             className="nav-button"
-            title="Connections & settings"
-            aria-label="Connections & settings"
+            title="Kết nối và cài đặt"
+            aria-label="Kết nối và cài đặt"
             onClick={() => setSettings(true)}
           >
             <Settings2 size={21} />
-            <span>Settings</span>
+            <span>Cài đặt</span>
           </button>
           <button
             className="user-avatar"
-            aria-label="Workspace settings"
+            aria-label="Cài đặt không gian"
             onClick={() => setSettings(true)}
           >
             H<span />
@@ -434,18 +485,18 @@ export default function ZooApp() {
       <div className="main-shell">
         <header className="topbar">
           <div className="wordmark">
-            AI ZOO<span className="wordmark-tag">a wild workspace</span>
+            AI ZOO<span className="wordmark-tag">vườn thú của biệt đội AI</span>
           </div>
           <div className="topbar-right">
             <button
               className="workspace-label"
-              aria-label="Workspace settings"
+              aria-label="Cài đặt không gian"
               onClick={() => setSettings(true)}
             >
               <span className="workspace-icon">
                 <Sprout size={15} />
               </span>{" "}
-              Huy’s workspace <ChevronDown size={13} />
+              Không gian của Huy <ChevronDown size={13} />
             </button>
             <span className="topbar-divider" />
             <a
@@ -454,7 +505,7 @@ export default function ZooApp() {
               rel="noreferrer"
               className="updates-link"
             >
-              Request changes <ArrowUpRight size={14} />
+              Góp ý <ArrowUpRight size={14} />
             </a>
             <span className="small-avatar" aria-hidden="true">H</span>
           </div>
@@ -464,43 +515,42 @@ export default function ZooApp() {
           <section className="page-heading">
             <div>
               <div className="eyebrow">
-                <span /> YOUR AGENTS, IN THEIR NATURAL HABITAT
+                <span /> BIỆT ĐỘI AI, MỖI BẠN MỘT TÀI NĂNG
               </div>
               <h1 ref={pageTitle} tabIndex={-1}>
                 {view === "map"
-                  ? "A little wild. A lot getting done."
+                  ? "Thế giới nhỏ. Ý tưởng lớn."
                   : view === "agents"
-                    ? "Meet your wild little team."
-                    : "Every little step, in real time."}
+                    ? "Gặp gỡ biệt đội tí hon."
+                    : "Mỗi bước tiến, ngay tại đây."}
               </h1>
               <p>
                 {view === "map"
-                  ? "An AI team, reimagined as 12 pixel-art animals in four habitats."
+                  ? "12 người bạn pixel, 4 khu làm việc. Cùng khám phá biệt đội AI của bạn."
                   : view === "agents"
-                    ? "Big personalities. Specialized skills. Always something in motion."
-                    : "Follow the work, celebrate the wins, and spot who needs a hand."}
+                    ? "Mỗi bạn một tính cách, một tài năng. Luôn có điều mới đang diễn ra."
+                    : "Theo dõi công việc, ăn mừng thành quả và giúp những bạn đang gặp khó."}
               </p>
               {view === "map" && (
                 <div className="visitor-intro">
                   <span className="demo-explanation">
                     <FlaskConical size={13} />
                     {source === "simulation"
-                      ? "Interactive demo · Tasks and metrics are simulated. No real AI runs."
-                      : "Event viewer · Animals reflect your connected stream, not AI executed here."}
+                      ? "Bản chơi thử · Nhiệm vụ và số liệu đều mô phỏng, không chạy AI thật."
+                      : "Chế độ nhận sự kiện · Các con vật phản ánh dữ liệu từ luồng kết nối, không chạy AI tại đây."}
                   </span>
                   <div className="visitor-actions">
                     <button
                       className="button secondary"
                       onClick={() => navigate("agents")}
                     >
-                      <Users size={14} /> Meet the residents{" "}
-                      <ArrowRight size={13} />
+                      <Users size={14} /> Gặp gỡ thành viên <ArrowRight size={13} />
                     </button>
                     <button
                       className="visitor-guide"
-                      onClick={() => setGuide(true)}
+                      onClick={openTutorial}
                     >
-                      <CircleHelp size={14} /> How it works
+                      <CircleHelp size={14} /> Bắt đầu thế nào?
                     </button>
                   </div>
                 </div>
@@ -517,9 +567,9 @@ export default function ZooApp() {
                 aria-label={
                   source === "simulation"
                     ? playing
-                      ? "Pause simulation"
-                      : "Resume simulation"
-                    : "View stream connection"
+                      ? "Tạm dừng mô phỏng"
+                      : "Tiếp tục mô phỏng"
+                    : "Xem kết nối sự kiện"
                 }
               >
                 {source === "websocket" ? (
@@ -532,11 +582,11 @@ export default function ZooApp() {
                 <span>
                   {source === "websocket"
                     ? connection === "connected"
-                      ? "Live stream"
-                      : "Stream offline"
+                      ? "Luồng trực tiếp"
+                      : "Luồng đã ngắt"
                     : playing
-                      ? "Simulation live"
-                      : "Simulation paused"}
+                      ? "Mô phỏng đang chạy"
+                      : "Đã dừng mô phỏng"}
                 </span>
                 {source === "simulation" &&
                   (playing ? <Pause size={12} /> : <Play size={12} />)}
@@ -548,22 +598,22 @@ export default function ZooApp() {
                   aria-expanded={showEvents}
                 >
                   <FlaskConical size={15} />
-                  Trigger event
+                  Tạo sự kiện
                   <ChevronDown size={13} />
                 </button>
                 {showEvents && (
                   <>
                     <button
                       className="popover-dismiss"
-                      aria-label="Close test events"
+                      aria-label="Đóng bảng sự kiện"
                       onClick={() => setShowEvents(false)}
                     />
                     <div className="event-popover">
                       <div className="popover-title">
-                        A little organized chaos <Sparkles size={15} />
+                        Thêm một chút bất ngờ <Sparkles size={15} />
                       </div>
-                      <p>Send a mock event to a resident.</p>
-                      <label htmlFor="event-agent">Agent</label>
+                      <p>Gửi một sự kiện mô phỏng cho thành viên.</p>
+                      <label htmlFor="event-agent">Thành viên</label>
                       <select
                         id="event-agent"
                         value={eventTarget}
@@ -571,8 +621,8 @@ export default function ZooApp() {
                       >
                         <option value="random">
                           {filter === "all"
-                            ? "Random resident across the zoo"
-                            : `Random resident in ${habitats.find((h) => h.id === filter)?.short}`}
+                            ? "Ngẫu nhiên trong toàn vườn thú"
+                            : `Ngẫu nhiên trong ${habitats.find((h) => h.id === filter)?.short}`}
                         </option>
                         {agents
                           .filter(
@@ -600,16 +650,16 @@ export default function ZooApp() {
             </div>
           </section>
 
-          <section className="metrics" aria-label="Zoo statistics">
+          <section className="metrics" aria-label="Thống kê vườn thú">
             <div className="metric">
               <div className="metric-icon mint">
                 <Footprints size={19} />
               </div>
               <div className="metric-info">
-                <span>Total residents</span>
+                <span>Tổng thành viên</span>
                 <strong>
                   {agents.length || 12}
-                  <small>across 4 habitats</small>
+                  <small>trong 4 khu làm việc</small>
                 </strong>
               </div>
               <div className="metric-sprig">
@@ -621,11 +671,11 @@ export default function ZooApp() {
                 <Zap size={19} />
               </div>
               <div className="metric-info">
-                <span>Busy making things</span>
+                <span>Đang làm việc</span>
                 <strong>
                   {working}
                   <small>
-                    <i className="status-dot dot-working" /> working now
+                    <i className="status-dot dot-working" /> đang thực hiện nhiệm vụ
                   </small>
                 </strong>
               </div>
@@ -640,10 +690,10 @@ export default function ZooApp() {
                 <CheckCheck size={20} />
               </div>
               <div className="metric-info">
-                <span>Tasks completed</span>
+                <span>Nhiệm vụ hoàn tất</span>
                 <strong>
                   {completed}
-                  <small>little wins & counting</small>
+                  <small>thành quả đang tăng dần</small>
                 </strong>
               </div>
               <ArrowUpRight size={22} className="metric-arrow" />
@@ -660,13 +710,13 @@ export default function ZooApp() {
                 <AudioLines size={20} />
               </div>
               <div className="metric-info">
-                <span>A little attention</span>
+                <span>Cần bạn giúp</span>
                 <strong>
                   {errors}
                   <small>
                     {errors
-                      ? "resident needs a hand"
-                      : "everyone’s doing great"}
+                      ? "bạn đang cần hỗ trợ"
+                      : "mọi người đều ổn"}
                   </small>
                 </strong>
               </div>
@@ -675,12 +725,12 @@ export default function ZooApp() {
           </section>
 
           <section
-            className="habitat-discovery"
+            className={`habitat-discovery ${tutorialStep === 1 ? "tutorial-highlight" : ""}`}
             aria-labelledby="habitat-discovery-heading"
           >
             <div className="habitat-discovery-heading">
-              <h2 id="habitat-discovery-heading">Choose a habitat</h2>
-              <span>Pick a home, then select an animal to meet its agent.</span>
+              <h2 id="habitat-discovery-heading">Chọn khu làm việc</h2>
+              <span>Chọn một khu, rồi bấm vào con vật để làm quen.</span>
             </div>
             <div className="habitat-summary">
               {habitats.map((h) => {
@@ -690,11 +740,7 @@ export default function ZooApp() {
                     key={h.id}
                     aria-pressed={filter === h.id}
                     className={`habitat-summary-card ${filter === h.id ? "is-selected" : ""}`}
-                    onClick={() => {
-                      setFilter(filter === h.id ? "all" : h.id);
-                      setZoom(1);
-                      setEventTarget("random");
-                    }}
+                    onClick={() => chooseHabitat(filter === h.id ? "all" : h.id)}
                   >
                     <span className={`habitat-mini habitat-${h.id}`}>
                       <PixelAvatar
@@ -705,7 +751,7 @@ export default function ZooApp() {
                     <span className="habitat-summary-text">
                       <strong>{h.name}</strong>
                       <small>
-                        {list.map((a) => a.name).join(" · ") || "Waking up…"}
+                        {list.map((a) => a.name).join(" · ") || "Đang thức dậy…"}
                       </small>
                     </span>
                     <ChevronRight size={15} />
@@ -718,7 +764,7 @@ export default function ZooApp() {
           <div
             className={`workspace-grid ${view !== "map" ? "alternate-view" : ""}`}
           >
-            <section className="zoo-panel">
+            <section className={`zoo-panel ${tutorialStep === 2 ? "tutorial-highlight" : ""}`}>
               <div className="panel-heading">
                 <div className="panel-title">
                   <span className="panel-icon">
@@ -726,16 +772,16 @@ export default function ZooApp() {
                   </span>
                   <h2>
                     {view === "map"
-                      ? "The zoo map"
+                      ? "Bản đồ vườn thú"
                       : view === "agents"
-                        ? "The residents"
-                        : "Activity journal"}
+                        ? "Các thành viên"
+                        : "Nhật ký hoạt động"}
                   </h2>
                   <span className="soft-badge">
                     {view === "agents"
-                      ? `${filtered.length} ${filtered.length === 1 ? "resident" : "residents"}`
+                      ? `${filtered.length} ${filtered.length === 1 ? "thành viên" : "thành viên"}`
                       : filter === "all"
-                        ? "4 habitats"
+                        ? "4 khu làm việc"
                         : habitats.find((h) => h.id === filter)?.short}
                   </span>
                 </div>
@@ -745,15 +791,15 @@ export default function ZooApp() {
                   >
                     <i />
                     {source === "simulation"
-                      ? "DEMO WORLD"
+                      ? "THẾ GIỚI MÔ PHỎNG"
                       : connection === "connected"
-                        ? "CONNECTED"
-                        : "OFFLINE"}
+                        ? "ĐÃ KẾT NỐI"
+                        : "NGOẠI TUYẾN"}
                   </span>
                   <button
                     className="icon-button"
-                    aria-label="Map field guide"
-                    title="Map field guide"
+                    aria-label="Hướng dẫn bản đồ"
+                    title="Hướng dẫn bản đồ"
                     onClick={() => setGuide(true)}
                   >
                     <Maximize size={15} />
@@ -764,28 +810,20 @@ export default function ZooApp() {
                 <div
                   className="habitat-tabs"
                   role="group"
-                  aria-label="Filter by habitat"
+                  aria-label="Lọc theo khu làm việc"
                 >
                   <button
                     className={filter === "all" ? "selected" : ""}
-                    onClick={() => {
-                      setFilter("all");
-                      setZoom(1);
-                      setEventTarget("random");
-                    }}
+                    onClick={() => chooseHabitat("all")}
                   >
                     <Trees size={14} />
-                    All habitats
+                    Tất cả khu
                   </button>
                   {habitats.map((h) => (
                     <button
                       key={h.id}
                       className={filter === h.id ? "selected" : ""}
-                      onClick={() => {
-                        setFilter(h.id);
-                        setZoom(1);
-                        setEventTarget("random");
-                      }}
+                      onClick={() => chooseHabitat(h.id)}
                     >
                       <i style={{ background: h.color }} />
                       {h.short}
@@ -797,7 +835,7 @@ export default function ZooApp() {
                     <button
                       onClick={() => changeZoom(-0.1)}
                       disabled={zoom <= 0.6}
-                      aria-label="Zoom out"
+                      aria-label="Thu nhỏ"
                     >
                       <Minus size={14} />
                     </button>
@@ -805,14 +843,14 @@ export default function ZooApp() {
                     <button
                       onClick={() => changeZoom(0.1)}
                       disabled={zoom >= 2.5}
-                      aria-label="Zoom in"
+                      aria-label="Phóng to"
                     >
                       <Plus size={14} />
                     </button>
                     <span className="zoom-separator" />
                     <button
-                      aria-label="Reset map view"
-                      title="Reset map view"
+                      aria-label="Đặt lại bản đồ"
+                      title="Đặt lại bản đồ"
                       onClick={() => {
                         setZoom(1);
                         setResetKey((k) => k + 1);
@@ -825,8 +863,8 @@ export default function ZooApp() {
                   <label className="search-field">
                     <Search size={14} />
                     <input
-                      aria-label="Search residents"
-                      placeholder="Find a resident…"
+                      aria-label={view === "activity" ? "Tìm trong nhật ký" : "Tìm thành viên"}
+                      placeholder={view === "activity" ? "Tìm tên hoặc nội dung…" : "Tìm thành viên…"}
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                     />
@@ -866,7 +904,7 @@ export default function ZooApp() {
                       <div className="resident-footer">
                         <span>{compact(a.tokens)} tokens</span>
                         <span>
-                          {a.completed} tasks <ChevronRight size={12} />
+                          {a.completed} nhiệm vụ <ChevronRight size={12} />
                         </span>
                       </div>
                     </button>
@@ -874,8 +912,8 @@ export default function ZooApp() {
                   {!filtered.length && (
                     <div className="empty-state">
                       <Search size={25} />
-                      <h3>No residents found</h3>
-                      <p>Try a different name or habitat.</p>
+                      <h3>Không tìm thấy thành viên</h3>
+                      <p>Thử tên khác hoặc chọn khu làm việc khác.</p>
                     </div>
                   )}
                 </div>
@@ -895,19 +933,19 @@ export default function ZooApp() {
                     <div className="empty-state" role="status">
                       <Search size={25} />
                       <h3>
-                        {search ? "No matching activity" : "No activity yet"}
+                        {search ? "Không có hoạt động phù hợp" : "Chưa có hoạt động"}
                       </h3>
                       <p>
                         {search
-                          ? "Try another name or message, or clear your search."
-                          : "New events will appear here for this habitat."}
+                          ? "Thử tên hoặc nội dung khác, hoặc xóa từ khóa tìm kiếm."
+                          : "Sự kiện mới của khu này sẽ xuất hiện ở đây."}
                       </p>
                       {search && (
                         <button
                           className="button secondary"
                           onClick={() => setSearch("")}
                         >
-                          Clear search <X size={13} />
+                          Xóa tìm kiếm <X size={13} />
                         </button>
                       )}
                     </div>
@@ -925,15 +963,15 @@ export default function ZooApp() {
                 </div>
                 <span className="map-hint">
                   {view === "map"
-                    ? "Drag to explore · Ctrl/⌘ + scroll to zoom"
-                    : "Select a resident to peek inside"}
+                    ? "Kéo để khám phá · Ctrl/⌘ + cuộn để thu phóng"
+                    : "Chọn thành viên để xem chi tiết"}
                 </span>
               </div>
             </section>
 
             <aside className="activity-panel">
               <div className="activity-heading">
-                <h2>Around the zoo</h2>
+                <h2>Chuyện trong vườn</h2>
                 <span className="broadcast-icon">
                   <Radio size={17} />
                 </span>
@@ -941,7 +979,7 @@ export default function ZooApp() {
               <div
                 className="activity-tabs"
                 role="tablist"
-                aria-label="Zoo sidebar"
+                aria-label="Bảng tin vườn thú"
               >
                 <button
                   role="tab"
@@ -949,7 +987,7 @@ export default function ZooApp() {
                   className={panelTab === "activity" ? "active" : ""}
                   onClick={() => setPanelTab("activity")}
                 >
-                  Live activity <span className="live-dot" />
+                  Hoạt động mới <span className="live-dot" />
                 </button>
                 <button
                   role="tab"
@@ -957,14 +995,15 @@ export default function ZooApp() {
                   className={panelTab === "agents" ? "active" : ""}
                   onClick={() => setPanelTab("agents")}
                 >
-                  Residents <span>{roster.length}</span>
+                  Thành viên{" "}
+                  <span>{roster.length}</span>
                 </button>
               </div>
               <div
                 className="activity-list"
                 role="tabpanel"
                 aria-label={
-                  panelTab === "activity" ? "Live activity" : "Residents"
+                  panelTab === "activity" ? "Hoạt động mới" : "Thành viên"
                 }
               >
                 {panelTab === "activity" ? (
@@ -1000,15 +1039,14 @@ export default function ZooApp() {
                     ))}
                     {agents.length > 0 && !roster.length && (
                       <p className="roster-empty">
-                        No residents match. Try another name or habitat.
+                        Không có thành viên phù hợp. Thử tên hoặc khu khác.
                       </p>
                     )}
                   </>
                 )}
                 {!agents.length && (
                   <div className="loading-state">
-                    <LoaderCircle size={20} className="spin" /> Waking up the
-                    zoo…
+                    <LoaderCircle size={20} className="spin" /> Vườn thú đang thức dậy…
                   </div>
                 )}
               </div>
@@ -1016,13 +1054,13 @@ export default function ZooApp() {
                 <span>
                   <i className="status-dot dot-working" />
                   {source === "simulation"
-                    ? "Mock event stream"
+                    ? "Luồng sự kiện mô phỏng"
                     : connection === "connected"
-                      ? "WebSocket connected"
-                      : "WebSocket offline"}
+                      ? "WebSocket đã kết nối"
+                      : "WebSocket đã ngắt"}
                 </span>
                 <button onClick={() => setSettings(true)}>
-                  Configure <ArrowUpRight size={12} />
+                  Thiết lập <ArrowUpRight size={12} />
                 </button>
               </div>
             </aside>
@@ -1030,13 +1068,13 @@ export default function ZooApp() {
 
           <footer className="page-footer">
             <span>
-              <Sprout size={13} /> A happier habitat for the work that matters.
+              <Sprout size={13} /> Một góc làm việc vui hơn cho những điều ý nghĩa.
             </span>
             <span>
-              Made for a little organized chaos{" "}
+              Cùng làm việc, cùng khám phá{" "}
               <span className="footer-dot">·</span>
               <button onClick={() => setGuide(true)}>
-                Field guide <ArrowUpRight size={11} />
+                Hướng dẫn <ArrowUpRight size={11} />
               </button>
             </span>
           </footer>
@@ -1047,15 +1085,15 @@ export default function ZooApp() {
         <Modal
           drawer
           onClose={() => setSelectedId(null)}
-          label={`${selected.name} agent details`}
+          label={`Hồ sơ ${selected.name}`}
         >
           <div className="drawer-heading">
             <span>
-              <span className="eyebrow">RESIDENT PROFILE</span>
+              <span className="eyebrow">HỒ SƠ THÀNH VIÊN</span>
             </span>
             <button
               className="icon-button"
-              aria-label="Close agent details"
+              aria-label="Đóng hồ sơ thành viên"
               onClick={() => setSelectedId(null)}
             >
               <X size={20} />
@@ -1073,7 +1111,7 @@ export default function ZooApp() {
             <div>
               <h2>
                 {selected.name}
-                <span>the {selected.species}</span>
+                <span>{speciesLabel[selected.species]}</span>
               </h2>
               <p>{selected.role}</p>
             </div>
@@ -1082,7 +1120,7 @@ export default function ZooApp() {
           <div
             className="drawer-tabs"
             role="tablist"
-            aria-label="Agent profile tabs"
+            aria-label="Các mục hồ sơ thành viên"
           >
             <button
               role="tab"
@@ -1090,7 +1128,7 @@ export default function ZooApp() {
               className={drawerTab === "overview" ? "active" : ""}
               onClick={() => setDrawerTab("overview")}
             >
-              Overview
+              Tổng quan
             </button>
             <button
               role="tab"
@@ -1098,23 +1136,24 @@ export default function ZooApp() {
               className={drawerTab === "activity" ? "active" : ""}
               onClick={() => setDrawerTab("activity")}
             >
-              Activity log <span>{selected.logs.length}</span>
+              Nhật ký hoạt động <span>{selected.logs.length}</span>
             </button>
           </div>
           <div className="drawer-body">
+            {tutorialStep === 3 && <div className="tutorial-drawer-hint" role="status"><strong>Nhiệm vụ 3/3: Thử giao việc</strong><p>Xem nhiệm vụ và nhật ký bên dưới, rồi bấm <b>Chạy thử nhiệm vụ</b> (hoặc <b>Thử lại nhiệm vụ</b>) ở cuối hồ sơ để hoàn thành hướng dẫn.</p></div>}
             <div className="agent-identifier">
-              <span>AGENT ID</span>
+              <span>MÃ THÀNH VIÊN</span>
               <code>{selected.id}</code>
               {copyError && (
                 <small role="status">
-                  Couldn’t copy. Select the ID above to copy it manually.
+                  Không sao chép được. Chọn mã phía trên để sao chép thủ công.
                 </small>
               )}
             </div>
             {drawerTab === "overview" ? (
               <>
                 <div className="section-label">
-                  <Activity size={14} /> CURRENT TASK
+                  <Activity size={14} /> NHIỆM VỤ HIỆN TẠI
                 </div>
                 <div className={`current-task task-${selected.status}`}>
                   <span className={`status-dot dot-${selected.status}`} />
@@ -1122,26 +1161,26 @@ export default function ZooApp() {
                 </div>
                 <div className="agent-stat-grid">
                   <div>
-                    <span>Tokens used</span>
-                    <strong>{selected.tokens.toLocaleString()}</strong>
+                    <span>Token đã dùng</span>
+                    <strong>{selected.tokens.toLocaleString("vi-VN")}</strong>
                   </div>
                   <div>
-                    <span>Executions</span>
+                    <span>Lượt thực hiện</span>
                     <strong>{selected.executions}</strong>
                   </div>
                   <div>
-                    <span>Completed</span>
+                    <span>Hoàn tất</span>
                     <strong>{selected.completed}</strong>
                   </div>
                   <div>
-                    <span>Event source</span>
+                    <span>Nguồn sự kiện</span>
                     <strong className="stat-source">
-                      {source === "simulation" ? "Simulation" : "WebSocket"}
+                      {source === "simulation" ? "Mô phỏng" : "WebSocket"}
                     </strong>
                   </div>
                 </div>
                 <div className="section-label">
-                  <Footprints size={14} /> RECENT FOOTPRINTS
+                  <Footprints size={14} /> HOẠT ĐỘNG GẦN ĐÂY
                 </div>
                 <div className="agent-timeline">
                   {selected.logs.slice(0, 5).map((log) => (
@@ -1158,16 +1197,14 @@ export default function ZooApp() {
                   className="text-button"
                   onClick={() => setDrawerTab("activity")}
                 >
-                  See full activity log <ArrowRight size={14} />
+                  Xem toàn bộ nhật ký <ArrowRight size={14} />
                 </button>
               </>
             ) : (
               <>
                 <div className="log-explainer">
-                  The latest {selected.logs.length} events for {selected.name}.
-                  Up to 100 events are kept per resident in this session.
-                  {selectedLog &&
-                    " The selected event is highlighted below; the profile badge shows current status."}
+                  Có {selected.logs.length} sự kiện mới nhất của {selected.name}. Mỗi thành viên lưu tối đa 100 sự kiện trong phiên này.
+                  {selectedLog && " Sự kiện được chọn được tô sáng bên dưới; nhãn hồ sơ thể hiện trạng thái hiện tại."}
                 </div>
                 <div className="agent-timeline full-timeline">
                   {(selectedLog &&
@@ -1188,12 +1225,12 @@ export default function ZooApp() {
                       <span>
                         {log.id === selectedLog?.id && (
                           <small className="selected-log-label">
-                            Selected event
+                            Sự kiện đã chọn
                           </small>
                         )}
                         <strong>{statusLabel[log.status]}</strong>
                         <p>{log.message}</p>
-                        <time>{new Date(log.time).toLocaleTimeString()}</time>
+                        <time>{new Date(log.time).toLocaleTimeString("vi-VN")}</time>
                       </span>
                     </div>
                   ))}
@@ -1217,14 +1254,14 @@ export default function ZooApp() {
               }}
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}{" "}
-              {copied ? "Copied!" : "Copy agent ID"}
+              {copied ? "Đã sao chép!" : "Sao chép mã"}
             </button>
             <button
               className="button primary"
               onClick={() => trigger("working", selected.id)}
             >
               <Play size={14} />
-              {selected.status === "error" ? "Retry task" : "Run test task"}
+              {selected.status === "error" ? "Thử lại nhiệm vụ" : "Chạy thử nhiệm vụ"}
             </button>
           </div>
         </Modal>
@@ -1233,7 +1270,7 @@ export default function ZooApp() {
       {settings && (
         <Modal
           onClose={() => setSettings(false)}
-          label="Connections and settings"
+          label="Kết nối và cài đặt"
         >
           <div className="modal-heading">
             <div className="modal-icon">
@@ -1241,27 +1278,25 @@ export default function ZooApp() {
             </div>
             <button
               className="icon-button"
-              aria-label="Close settings"
+              aria-label="Đóng cài đặt"
               onClick={() => setSettings(false)}
             >
               <X size={20} />
             </button>
           </div>
-          <h2>Make yourself at home.</h2>
+          <h2>Thiết lập góc làm việc.</h2>
           <p className="modal-intro">
-            Start with our mock residents, or bring a live agent stream into the
-            zoo.
+            Bắt đầu bằng các thành viên mô phỏng hoặc kết nối luồng sự kiện của riêng bạn.
           </p>
           <div className="settings-section">
             <div className="settings-title">
               <span>
-                <FlaskConical size={16} /> Simulation
+                <FlaskConical size={16} /> Mô phỏng
               </span>
-              <span className="soft-badge">No API keys needed</span>
+              <span className="soft-badge">Không cần khóa API</span>
             </div>
             <p>
-              Mock tasks cycle through working, completion, rest, and occasional
-              errors. All metrics are simulated.
+              Nhiệm vụ mô phỏng luân phiên làm việc, hoàn thành, nghỉ ngơi và đôi lúc gặp lỗi. Mọi số liệu đều là mô phỏng.
             </p>
             <div className="settings-controls">
               <button
@@ -1277,21 +1312,21 @@ export default function ZooApp() {
                   <Play size={14} />
                 )}{" "}
                 {source !== "simulation"
-                  ? "Use simulation"
+                  ? "Dùng mô phỏng"
                   : playing
-                    ? "Pause"
-                    : "Resume"}
+                    ? "Tạm dừng"
+                    : "Tiếp tục"}
               </button>
               <label>
-                Event speed
+                Tốc độ sự kiện
                 <select
-                  aria-label="Simulation speed"
+                  aria-label="Tốc độ mô phỏng"
                   value={speed}
                   onChange={(e) => setSpeed(Number(e.target.value))}
                 >
-                  <option value={1}>1× · relaxed</option>
-                  <option value={2}>2× · lively</option>
-                  <option value={4}>4× · a little wild</option>
+                  <option value={1}>1× · thư thả</option>
+                  <option value={2}>2× · nhộn nhịp</option>
+                  <option value={4}>4× · sôi động</option>
                 </select>
               </label>
             </div>
@@ -1299,14 +1334,14 @@ export default function ZooApp() {
           <div className="settings-section">
             <div className="settings-title">
               <span>
-                <Wifi size={16} /> WebSocket connection
+                <Wifi size={16} /> Kết nối WebSocket
               </span>
               <span className={`connection-tag ${connection}`}>
-                {connection}
+                {{ disconnected: "Chưa kết nối", connecting: "Đang kết nối", connected: "Đã kết nối", error: "Lỗi kết nối" }[connection]}
               </span>
             </div>
             <label className="form-label" htmlFor="ws-endpoint">
-              Your event endpoint
+              Địa chỉ luồng sự kiện
             </label>
             <div className="endpoint-field">
               <input
@@ -1324,7 +1359,7 @@ export default function ZooApp() {
                 {connection === "connecting" ? (
                   <LoaderCircle size={15} className="spin" />
                 ) : (
-                  "Connect"
+                  "Kết nối"
                 )}
               </button>
             </div>
@@ -1333,97 +1368,88 @@ export default function ZooApp() {
                 {connectionNote}
               </p>
             )}
-            <p>Send a JSON message using an existing resident’s agent ID:</p>
+            <p>Gửi tin nhắn JSON với mã của một thành viên có sẵn:</p>
             <pre>
               {
-                '{\n  "agent_id": "agent-scout",\n  "status": "working",\n  "log_message": "Finding new creators…"\n}'
+                '{\n  "agent_id": "agent-scout",\n  "status": "working",\n  "log_message": "Đang tìm nhà sáng tạo…"\n}'
               }
             </pre>
             <p className="integration-note">
-              Statuses: working, idle, error, success. For Supabase Realtime,
-              forward channel payloads through this WebSocket contract or the
-              event adapter in the source. No hosted backend is connected by
-              default.
+              Các mã trạng thái: working, idle, error, success. Với Supabase Realtime, chuyển dữ liệu kênh theo định dạng WebSocket này hoặc qua bộ nhận sự kiện trong mã nguồn. Mặc định chưa kết nối máy chủ bên ngoài.
             </p>
             {source === "websocket" && (
               <button className="text-button" onClick={disconnect}>
-                <Unplug size={14} /> Disconnect & use simulation
+                <Unplug size={14} /> Ngắt kết nối và dùng mô phỏng
               </button>
             )}
           </div>
           <div className="modal-footer">
             <span>
-              <Code2 size={13} /> Built for your own wild ideas.
+              <Code2 size={13} /> Sẵn sàng cho ý tưởng của bạn.
             </span>
             <button
               className="button secondary"
               onClick={() => setSettings(false)}
             >
-              All set <Check size={14} />
+              Xong rồi <Check size={14} />
             </button>
           </div>
         </Modal>
       )}
 
       {guide && (
-        <Modal onClose={() => setGuide(false)} label="AI Zoo field guide">
+        <Modal onClose={() => setGuide(false)} label="Cẩm nang AI Zoo">
           <div className="modal-heading">
             <div className="modal-icon">
               <Trees size={24} />
             </div>
             <button
               className="icon-button"
-              aria-label="Close field guide"
+              aria-label="Đóng hướng dẫn"
               onClick={() => setGuide(false)}
             >
               <X size={20} />
             </button>
           </div>
-          <span className="eyebrow">THE AI ZOO FIELD GUIDE</span>
-          <h2>Welcome to the wild side.</h2>
+          <span className="eyebrow">CẨM NANG AI ZOO</span>
+          <h2>Chào mừng đến với AI Zoo!</h2>
           <p className="modal-intro">
-            A small world for a team with big ideas. Here’s how to find your way
-            around.
+            Một thế giới nhỏ cho những ý tưởng lớn. Khám phá theo cách của bạn nhé.
           </p>
           <div className="guide-items">
             <div>
               <span>01</span>
               <section>
-                <h3>Take a look around</h3>
+                <h3>Khám phá xung quanh</h3>
                 <p>
-                  Drag the map to pan, Ctrl/⌘ + scroll to zoom, or use the map
-                  controls. Pick a habitat to get closer.
+                  Kéo bản đồ để di chuyển, giữ Ctrl/⌘ và cuộn để thu phóng, hoặc dùng nút +/−. Chọn một khu để xem gần hơn.
                 </p>
               </section>
             </div>
             <div>
               <span>02</span>
               <section>
-                <h3>Get to know the residents</h3>
+                <h3>Làm quen với các thành viên</h3>
                 <p>
-                  Click an animal to see its task, token counts, executions, and
-                  activity log. The Residents view works with a keyboard, too.
+                  Bấm con vật để xem nhiệm vụ, token, lượt chạy và nhật ký. Bạn cũng có thể dùng bàn phím trong mục Thành viên.
                 </p>
               </section>
             </div>
             <div>
               <span>03</span>
               <section>
-                <h3>Stir things up</h3>
+                <h3>Thử tạo bất ngờ</h3>
                 <p>
-                  Trigger a test event, pause the simulation, or retry a
-                  resident that needs help. Everything here starts as a demo,
-                  not a real AI execution.
+                  Tạo sự kiện thử, tạm dừng mô phỏng hoặc chạy lại nhiệm vụ đang lỗi. Đây là bản mô phỏng, không thực thi AI thật.
                 </p>
               </section>
             </div>
             <div>
               <span>04</span>
               <section>
-                <h3>Bring your own agents</h3>
+                <h3>Kết nối trợ lý của bạn</h3>
                 <p>
-                  Connect a WebSocket in Settings to receive real events.
-                  Session logs are in memory and reset when you reload.
+                  Kết nối WebSocket trong Cài đặt để nhận sự kiện thật. Nhật ký chỉ lưu trong phiên và được đặt lại khi tải lại trang.
                 </p>
               </section>
             </div>
@@ -1432,10 +1458,30 @@ export default function ZooApp() {
             className="button primary guide-cta"
             onClick={() => setGuide(false)}
           >
-            Let’s explore <ArrowRight size={15} />
+            Cùng khám phá <ArrowRight size={15} />
           </button>
+          <button className="button secondary guide-cta" onClick={openTutorial}>Chơi lại hướng dẫn từng bước <Play size={15} /></button>
         </Modal>
       )}
+      {(tutorialStep === 0 || tutorialStep === 4) && <Modal label={tutorialStep === 0 ? "Hướng dẫn người mới" : "Hoàn thành hướng dẫn"} onClose={finishTutorial}>
+        {tutorialStep === 0 ? <TutorialWelcome onSkip={finishTutorial} onStart={() => { navigate("map"); chooseHabitat("all"); setTutorialStep(1); }} /> : <TutorialComplete onFinish={finishTutorial} />}
+      </Modal>}
+      {tutorialStep !== null && tutorialStep >= 1 && tutorialStep <= 3 && !selected && <TutorialMission
+        step={tutorialStep as 1 | 2 | 3}
+        onSkip={finishTutorial}
+        onBack={() => { setSelectedId(null); setTutorialStep(tutorialStep === 3 ? 2 : 1); }}
+        onAssist={() => {
+          if (tutorialStep === 1) {
+            navigate("map");
+            requestAnimationFrame(() => {
+              const habitat = document.querySelector<HTMLButtonElement>(".habitat-summary-card");
+              habitat?.scrollIntoView({ block: "center", behavior: "smooth" });
+              habitat?.focus({ preventScroll: true });
+            });
+          } else if (tutorialStep === 2) navigate("agents");
+          else selectAgent(tutorialTarget.current);
+        }}
+      />}
     </div>
   );
 }

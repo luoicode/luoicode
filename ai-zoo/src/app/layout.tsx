@@ -3,9 +3,9 @@ import "./globals.css";
 import "./touch.css";
 
 export const metadata: Metadata = {
-  title: "AI Zoo — Big ideas. Wild little agents.",
+  title: "AI Zoo — Biệt đội AI tí hon",
   description:
-    "Your AI agents, in their natural habitat. A living pixel-art workspace with real-time activity, playful habitats, and a little organized chaos.",
+    "Vườn thú AI pixel: khám phá bốn khu làm việc, gặp gỡ các trợ lý AI và theo dõi nhiệm vụ trực tiếp. Có hướng dẫn từng bước cho người mới.",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
 };
 export const viewport: Viewport = {
@@ -19,7 +19,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <body>{children}</body>
     </html>
   );
