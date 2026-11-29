@@ -51,6 +51,7 @@ import {
   elapsed,
   habitats,
   initialAgents,
+  matchesAgentSearch,
   makeEvent,
   parseEvent,
   statuses,
@@ -267,9 +268,7 @@ export default function ZooApp() {
   const filtered = agents.filter(
     (a) =>
       (filter === "all" || a.habitat === filter) &&
-      `${a.name} ${a.role} ${a.status}`
-        .toLowerCase()
-        .includes(search.toLowerCase()),
+      matchesAgentSearch(a, search),
   );
   const roster =
     view === "agents"

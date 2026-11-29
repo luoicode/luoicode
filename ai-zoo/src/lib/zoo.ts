@@ -369,6 +369,11 @@ export function applyEvent(
 export function compact(n: number) {
   return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
 }
+export function matchesAgentSearch(agent: Agent, query: string) {
+  return `${agent.name} ${agent.role} ${agent.status} ${statusLabel[agent.status]} ${speciesLabel[agent.species]}`
+    .toLocaleLowerCase("vi")
+    .includes(query.trim().toLocaleLowerCase("vi"));
+}
 export function elapsed(time: number, now: number) {
   const secs = Math.max(0, Math.floor((now - time) / 1000));
   return secs < 5

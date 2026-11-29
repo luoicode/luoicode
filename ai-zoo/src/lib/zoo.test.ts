@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyEvent, initialAgents, makeEvent, parseEvent } from "./zoo";
+import { applyEvent, initialAgents, makeEvent, matchesAgentSearch, parseEvent } from "./zoo";
+
+test("resident search finds the Vietnamese statuses and species shown on screen", () => {
+  const scout = initialAgents(1000)[0];
+  assert.ok(matchesAgentSearch(scout, " ĐANG LÀM VIỆC "));
+  assert.ok(matchesAgentSearch(scout, "scout"));
+  assert.ok(matchesAgentSearch(scout, "cáo"));
+  assert.ok(matchesAgentSearch(scout, "working"));
+  assert.equal(matchesAgentSearch(scout, "cần hỗ trợ"), false);
+  assert.ok(matchesAgentSearch({ ...scout, status: "error" }, "Cần hỗ trợ"));
+  assert.ok(matchesAgentSearch({ ...scout, status: "idle" }, "Đang nghỉ"));
+  assert.ok(matchesAgentSearch({ ...scout, status: "success" }, "Hoàn thành"));
+});
 
 test("untrusted realtime payloads must follow the agent event contract", () => {
   const event = {
