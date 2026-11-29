@@ -38,3 +38,14 @@ test("manual transitions reset only that resident's clock; paused time is not co
   assert.equal(tick(agents, 2500).filter((e) => e.agent_id === agents[0].id).length, 0);
   assert.equal(tick(agents, 500).find((e) => e.agent_id === agents[0].id)?.status, "idle");
 });
+
+test("an event just before a 4x tick is not charged for the preceding interval", () => {
+  const tick = createSimulation(() => 0);
+  let agents = initialAgents(0);
+  tick(agents, 2000);
+  agents = applyEvent(agents, { agent_id: agents[0].id, status: "success", log_message: "Manual success just before tick" }, 999);
+  const scoutEvent = (delta: number) => tick(agents, delta).find((e) => e.agent_id === agents[0].id);
+  assert.equal(scoutEvent(2000), undefined, "do not consume the pre-event interval");
+  assert.equal(scoutEvent(2000), undefined, "minimum success duration still not reached");
+  assert.equal(scoutEvent(1000)?.status, "idle");
+});

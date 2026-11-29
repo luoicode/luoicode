@@ -20,7 +20,13 @@ export function createSimulation(random = Math.random) {
     for (const agent of agents) {
       let clock = clocks.get(agent.id);
       // A manual/realtime event gets a fresh duration, not a pending old tick.
-      if (!clock || clock.sequence !== agent.eventSequence) {
+      if (clock && clock.sequence !== agent.eventSequence) {
+        clocks.set(agent.id, { remaining: duration(agent.status), sequence: agent.eventSequence });
+        // This interval includes time before the external event. Start fresh
+        // instead of shortening its state (especially at accelerated speeds).
+        continue;
+      }
+      if (!clock) {
         clock = { remaining: duration(agent.status), sequence: agent.eventSequence };
         clocks.set(agent.id, clock);
       }
