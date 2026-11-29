@@ -266,7 +266,7 @@ function drawStatic(c: CanvasRenderingContext2D) {
   c.font = "10px ui-monospace, monospace";
   c.fillStyle = "#7e8d6c";
   c.textAlign = "center";
-  c.fillText("BIG IDEAS. WILD LITTLE AGENTS.", W / 2, 667);
+  c.fillText("THẾ GIỚI NHỎ. Ý TƯỞNG LỚN.", W / 2, 667);
   c.textAlign = "left";
   // Entrance and path markers.
   [36, 1041].forEach((x) => {
@@ -528,7 +528,7 @@ export default function ZooCanvas({
     >
       <canvas
         ref={canvasRef}
-        aria-label="Interactive pixel-art AI Zoo. Drag to pan, Ctrl or Command plus scroll to zoom. Select an agent from the Agents panel for keyboard access."
+        aria-label="Bản đồ AI Zoo tương tác. Kéo để di chuyển, giữ Ctrl hoặc Command và cuộn để thu phóng. Dùng mục Thành viên để chọn bằng bàn phím."
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -624,11 +624,11 @@ export default function ZooCanvas({
             {hovered.name} <span>· {statusLabel[hovered.status]}</span>
           </strong>
           <span className="speech-task">{hovered.task}</span>
-          <span className="text-button">Open agent details →</span>
+          <span className="text-button">Mở hồ sơ thành viên →</span>
         </button>
       )}
       <span className="map-corner">
-        FIELD VIEW <span>01—04</span>
+        GÓC KHÁM PHÁ <span>01—04</span>
       </span>
       <span className="map-compass" aria-hidden="true">
         N<span>↑</span>
@@ -638,7 +638,7 @@ export default function ZooCanvas({
           .filter((a) => filter === "all" || a.habitat === filter)
           .map((a) => (
             <button key={a.id} onClick={() => onSelect(a.id)}>
-              Inspect {a.name}, {statusLabel[a.status]}
+              Xem {a.name}, {statusLabel[a.status]}
             </button>
           ))}
       </div>

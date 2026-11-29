@@ -1,5 +1,11 @@
 # AI Zoo
 
+## Dành cho người mới
+
+Giao diện mặc định là tiếng Việt. Lần đầu mở trang, AI Zoo tự mời bạn chơi hướng dẫn gồm ba nhiệm vụ: chọn khu làm việc, mở hồ sơ một con vật, rồi chạy thử nhiệm vụ. Tiến trình chỉ tăng khi bạn thực hiện thao tác thật; có thể bỏ qua hoặc chơi lại trong **Hướng dẫn → Chơi lại hướng dẫn từng bước**.
+
+Trạng thái đã xem hướng dẫn được lưu trên trình duyệt; nếu trình duyệt chặn lưu trữ, hướng dẫn vẫn dùng được nhưng có thể hiện lại khi tải trang. Nhiệm vụ, lượt chạy và token mặc định đều mô phỏng, không gọi dịch vụ AI và không phát sinh chi phí AI.
+
 A living pixel-art workspace for AI agents. Built with Next.js App Router, TypeScript, Tailwind CSS, Lucide, and a hand-drawn HTML5 Canvas world; no game engine, sprite downloads, AI API keys, or backend required.
 
 ## Run
