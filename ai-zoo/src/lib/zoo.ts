@@ -20,6 +20,7 @@ export type Agent = {
   tokens: number;
   executions: number;
   completed: number;
+  eventSequence: number;
   x: number;
   y: number;
   logs: Log[];
@@ -241,6 +242,7 @@ export function initialAgents(now = Date.now()): Agent[] {
     tokens: 4200 + i * 1739,
     executions: 12 + i * 7,
     completed: 11 + i * 6,
+    eventSequence: 0,
     logs: [
       {
         id: `init-${i}`,
@@ -344,9 +346,10 @@ export function applyEvent(
                 : 0),
           executions: agent.executions + (event.status === "working" ? 1 : 0),
           completed: agent.completed + (event.status === "success" ? 1 : 0),
+          eventSequence: agent.eventSequence + 1,
           logs: [
             {
-              id: `${agent.id}-${now}-${agent.logs.length}`,
+              id: `${agent.id}-event-${agent.eventSequence + 1}`,
               agentId: agent.id,
               status: event.status,
               message: event.log_message,

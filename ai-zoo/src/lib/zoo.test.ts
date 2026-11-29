@@ -84,3 +84,14 @@ test("mock tasks complete, rest, restart and can surface retryable errors", () =
   );
   assert.equal(makeEvent(agents[0], () => 0.5, "error").status, "error");
 });
+
+test("burst events have unique IDs after the resident log is full", () => {
+  let agents = initialAgents(1000);
+  for (let i = 0; i < 250; i++) {
+    agents = applyEvent(agents, { agent_id: "agent-scout", status: "working", log_message: `Burst ${i}` }, 2000);
+  }
+  assert.equal(agents[0].logs.length, 100);
+  assert.equal(new Set(agents[0].logs.map(log => log.id)).size, 100);
+  assert.equal(agents[0].logs[0].message, "Burst 249");
+  assert.equal(agents[0].eventSequence, 250);
+});
