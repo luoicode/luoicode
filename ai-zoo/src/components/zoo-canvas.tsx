@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { habitats, statusLabel, type Agent, type HabitatId } from "@/lib/zoo";
 import { palettes, sprites } from "@/lib/sprites";
-import { findAnimalAtPoint } from "@/lib/map-hit-test";
+import { findAnimalAtPoint, isSpriteVisible } from "@/lib/map-hit-test";
 
 const W = 1070,
   H = 690;
@@ -371,7 +371,14 @@ export default function ZooCanvas({
             : moving
               ? Math.sin(t * 7 + i) * 1.5
               : 0;
-        drawn.current.push({ id: a.id, x, y });
+        const sprite = sprites[a.species],
+          palette = palettes[a.species];
+        if (isSpriteVisible(sprite, { x: x - 24, y: y - 24 + bob }, {
+          left: -ox / scale,
+          top: -oy / scale,
+          right: (width - ox) / scale,
+          bottom: (height - oy) / scale,
+        })) drawn.current.push({ id: a.id, x, y });
         c.fillStyle = "#34472d1b";
         c.beginPath();
         c.ellipse(x, y + 20, 23, 7, 0, 0, Math.PI * 2);
@@ -383,8 +390,6 @@ export default function ZooCanvas({
           c.strokeRect(x - 29, y - 29, 58, 58);
           c.setLineDash([]);
         }
-        const sprite = sprites[a.species],
-          palette = palettes[a.species];
         sprite.forEach((row, py) =>
           [...row].forEach((cell, px) => {
             if (cell !== ".")
@@ -530,12 +535,6 @@ export default function ZooCanvas({
               y = (e.clientY - b.top - tr.y) / tr.scale;
             const hit = findAnimalAtPoint(
               drawn.current, { x, y }, tr.scale, e.pointerType,
-              {
-                left: -tr.x / tr.scale,
-                top: -tr.y / tr.scale,
-                right: (b.width - tr.x) / tr.scale,
-                bottom: (b.height - tr.y) / tr.scale,
-              },
             );
             if (hit) onSelect(hit.id);
           }

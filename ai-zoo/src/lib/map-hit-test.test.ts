@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findAnimalAtPoint } from "./map-hit-test";
+import { findAnimalAtPoint, isSpriteVisible } from "./map-hit-test";
+import { sprites } from "./sprites";
 
 const animals = [
   { id: "scout", x: 100, y: 100 },
@@ -24,19 +25,19 @@ test("zoomed-in animal retains its sprite-sized target and empty space misses", 
   assert.equal(findAnimalAtPoint(animals, { x: 150, y: 200 }, 2, "touch"), undefined);
 });
 
-test("blank edge taps never select fully clipped sprites after panning", () => {
+test("only actually painted sprite pixels inside the viewport are selectable", () => {
   const viewport = { left: 0, top: 0, right: 300, bottom: 600 };
-  for (const [animal, point] of [
-    [{ id: "left", x: -36, y: 100 }, { x: 20, y: 100 }],
-    [{ id: "right", x: 336, y: 100 }, { x: 280, y: 100 }],
-    [{ id: "above", x: 100, y: -36 }, { x: 100, y: 20 }],
-    [{ id: "below", x: 100, y: 636 }, { x: 100, y: 580 }],
-  ] as const) {
-    assert.equal(findAnimalAtPoint([animal], point, 0.25, "touch")?.id, animal.id);
-    assert.equal(findAnimalAtPoint([animal], point, 0.25, "touch", viewport), undefined);
+  for (const origin of [
+    { x: -60, y: 100 }, { x: 312, y: 100 },
+    { x: 100, y: -60 }, { x: 100, y: 612 },
+  ]) {
+    assert.equal(isSpriteVisible(sprites.fox, origin, viewport), false);
   }
-  assert.equal(findAnimalAtPoint(
-    [{ id: "partly-visible", x: -20, y: 100 }],
-    { x: 20, y: 100 }, 0.25, "touch", viewport,
-  )?.id, "partly-visible");
+  // A success bounce brings the top of this fox back into view at the bottom.
+  assert.equal(isSpriteVisible(sprites.fox, { x: 100, y: 603 }, viewport), false);
+  assert.equal(isSpriteVisible(sprites.fox, { x: 100, y: 603 - 9 }, viewport), true);
+  assert.equal(isSpriteVisible(sprites.fox, { x: -20, y: 100 }, viewport), true);
+  // Transparent padding cannot make a fully clipped animal selectable.
+  assert.equal(isSpriteVisible(["..x"], { x: -9, y: 100 }, viewport), false);
+  assert.equal(isSpriteVisible(["..x"], { x: -8, y: 100 }, viewport), true);
 });
