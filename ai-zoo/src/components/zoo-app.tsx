@@ -179,6 +179,7 @@ export default function ZooApp() {
   const [settings, setSettings] = useState(false),
     [guide, setGuide] = useState(false),
     [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const [source, setSource] = useState<"simulation" | "websocket">(
       "simulation",
     ),
@@ -236,6 +237,8 @@ export default function ZooApp() {
   const completed = agents.reduce((n, a) => n + a.completed, 0),
     tokens = agents.reduce((n, a) => n + a.tokens, 0);
   const selectAgent = (id: string) => {
+    setCopied(false);
+    setCopyError(false);
     setDrawerTab("overview");
     setSelectedId(id);
   };
@@ -1031,6 +1034,10 @@ export default function ZooApp() {
             </button>
           </div>
           <div className="drawer-body">
+            <div className="agent-identifier">
+              <span>AGENT ID</span><code>{selected.id}</code>
+              {copyError && <small role="status">Couldn’t copy. Select the ID above to copy it manually.</small>}
+            </div>
             {drawerTab === "overview" ? (
               <>
                 <div className="section-label">
@@ -1109,9 +1116,11 @@ export default function ZooApp() {
                 try {
                   await navigator.clipboard.writeText(selected.id);
                   setCopied(true);
+                  setCopyError(false);
                   setTimeout(() => setCopied(false), 2000);
                 } catch {
                   setCopied(false);
+                  setCopyError(true);
                 }
               }}
             >
