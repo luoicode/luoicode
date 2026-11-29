@@ -18,7 +18,7 @@ Open http://localhost:3000. For a production static export, run `npm run build`;
 - Twelve animated animals across KOC Hunter Safari, Content Generator Den, Analytics Aquarium, and Support Aviary.
 - Working movement, resting Zzz, error alerts, celebration jumps, and current-step speech bubbles.
 - Click an animal, activity item, or resident card for task details, token/execution counters, retry actions, and its activity log. Dialogs support Escape, focus trapping, and keyboard controls.
-- Drag to pan, scroll or use +/− to zoom, reset the map, and focus individual habitats.
+- Drag to pan, use Ctrl/⌘ + scroll or +/− to zoom, reset the map, and focus individual habitats. Plain scrolling continues down the page.
 - Pause/resume the mock event loop, change its speed in Settings, or trigger a specific state for a specific resident.
 - Responsive desktop/mobile layout; keyboard-accessible resident directory; reduced-motion preference respected by animal animations.
 

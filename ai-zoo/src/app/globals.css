@@ -762,7 +762,7 @@ h1 {
   overflow: hidden;
   background: #dbe5c6;
   isolation: isolate;
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 380px;
 }
 .canvas-wrap canvas {

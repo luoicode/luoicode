@@ -3,10 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { habitats, statusLabel, type Agent, type HabitatId } from "@/lib/zoo";
 import { palettes, sprites } from "@/lib/sprites";
+import {
+  changeMapZoom,
+  mapCamera,
+  zoomMapAt,
+  WORLD_WIDTH as W,
+  WORLD_HEIGHT as H,
+  type Point,
+} from "@/lib/map-camera";
 
-const W = 1070,
-  H = 690;
-type Point = { x: number; y: number };
 const statusColors = {
   working: "#5e9d51",
   idle: "#a59d91",
@@ -343,15 +348,9 @@ export default function ZooCanvas({
       c.save();
       c.clearRect(0, 0, width, height);
       c.imageSmoothingEnabled = false;
-      const focused = habitats.find((h) => h.id === filter);
-      const base = focused
-        ? Math.min(width / 540, height / 345)
-        : Math.min(width / W, height / H);
-      const scale = base * zoom;
-      const cx = focused ? focused.x + focused.w / 2 : W / 2,
-        cy = focused ? focused.y + focused.h / 2 : H / 2;
-      const ox = width / 2 - cx * scale + pan.current.x,
-        oy = height / 2 - cy * scale + pan.current.y;
+      const camera = mapCamera({ width, height, filter }, zoom, pan.current);
+      pan.current = camera.pan;
+      const { scale, x: ox, y: oy } = camera;
       transform.current = { scale, x: ox, y: oy };
       c.translate(ox, oy);
       c.scale(scale, scale);
@@ -467,8 +466,22 @@ export default function ZooCanvas({
     };
     frame = requestAnimationFrame(draw);
     const wheel = (e: WheelEvent) => {
+      // Leave ordinary scrolling to the page rather than trapping visitors.
+      if ((!e.ctrlKey && !e.metaKey) || e.deltaY === 0) return;
       e.preventDefault();
-      stateRef.current.onZoom(e.deltaY < 0 ? 0.1 : -0.1);
+      const state = stateRef.current;
+      const nextZoom = changeMapZoom(state.zoom, e.deltaY < 0 ? 0.1 : -0.1);
+      const bounds = canvas.getBoundingClientRect();
+      pan.current = zoomMapAt(
+        { width, height, filter: state.filter },
+        state.zoom,
+        nextZoom,
+        pan.current,
+        { x: e.clientX - bounds.left, y: e.clientY - bounds.top },
+      );
+      const delta = nextZoom - state.zoom;
+      state.zoom = nextZoom;
+      state.onZoom(delta);
     };
     canvas.addEventListener("wheel", wheel, { passive: false });
     return () => {
@@ -484,8 +497,9 @@ export default function ZooCanvas({
     >
       <canvas
         ref={canvasRef}
-        aria-label="Interactive pixel-art AI Zoo. Drag to pan, scroll to zoom. Select an agent from the Agents panel for keyboard access."
+        aria-label="Interactive pixel-art AI Zoo. Drag to pan, Ctrl or Command plus scroll to zoom. Select an agent from the Agents panel for keyboard access."
         onPointerDown={(e) => {
+          if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = {
             start: { x: e.clientX, y: e.clientY },
@@ -500,10 +514,15 @@ export default function ZooCanvas({
             if (Math.abs(dx) + Math.abs(dy) > 5) {
               drag.current.moved = true;
               setDragging(true);
-              pan.current = {
-                x: Math.max(-W, Math.min(W, drag.current.origin.x + dx)),
-                y: Math.max(-H, Math.min(H, drag.current.origin.y + dy)),
-              };
+              pan.current = mapCamera(
+                {
+                  width: e.currentTarget.clientWidth,
+                  height: e.currentTarget.clientHeight,
+                  filter: stateRef.current.filter,
+                },
+                stateRef.current.zoom,
+                { x: drag.current.origin.x + dx, y: drag.current.origin.y + dy },
+              ).pan;
             }
           } else {
             const b = e.currentTarget.getBoundingClientRect(),
@@ -522,6 +541,7 @@ export default function ZooCanvas({
           setDragging(false);
         }}
         onPointerUp={(e) => {
+          if (!drag.current) return;
           if (!drag.current?.moved) {
             const b = e.currentTarget.getBoundingClientRect(),
               tr = transform.current,
