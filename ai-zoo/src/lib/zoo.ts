@@ -17,6 +17,7 @@ export type Agent = {
   habitat: HabitatId;
   status: Status;
   task: string;
+  statusSince: number;
   tokens: number;
   executions: number;
   completed: number;
@@ -237,6 +238,7 @@ export function initialAgents(now = Date.now()): Agent[] {
     habitat,
     status,
     task,
+    statusSince: now,
     x,
     y,
     tokens: 4200 + i * 1739,
@@ -337,6 +339,7 @@ export function applyEvent(
           ...agent,
           status: event.status,
           task: event.log_message,
+          statusSince: agent.status === event.status ? agent.statusSince : now,
           tokens:
             agent.tokens +
             (event.status === "working"

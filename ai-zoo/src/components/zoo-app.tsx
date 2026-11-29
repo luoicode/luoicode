@@ -63,6 +63,7 @@ import {
 } from "@/lib/zoo";
 import PixelAvatar from "./pixel-avatar";
 import ZooCanvas from "./zoo-canvas";
+import { createSimulation } from "@/lib/simulation";
 
 type View = "map" | "agents" | "activity";
 function StatusPill({ status }: { status: Status }) {
@@ -191,6 +192,8 @@ export default function ZooApp() {
   const socket = useRef<WebSocket | null>(null),
     agentsRef = useRef(agents),
     sourceRef = useRef(source);
+  const simulation = useRef<ReturnType<typeof createSimulation> | null>(null);
+  if (!simulation.current) simulation.current = createSimulation();
   agentsRef.current = agents;
   sourceRef.current = source;
   useEffect(() => {
@@ -208,14 +211,22 @@ export default function ZooApp() {
   }, []);
   useEffect(() => {
     if (!playing || source !== "simulation") return;
+    let previous = performance.now();
     const timer = setInterval(() => {
+      const time = performance.now();
+      // Do not replay a burst of missed events after a background-tab sleep.
+      const delta = Math.min(1000, time - previous) * speed;
+      previous = time;
       const list = agentsRef.current;
       if (!list.length) return;
-      const agent = list[Math.floor(Math.random() * list.length)];
-      dispatch(makeEvent(agent));
-    }, 4500 / speed);
+      const events = simulation.current!(list, delta);
+      if (events.length) {
+        const now = Date.now();
+        setAgents((prev) => events.reduce((next, event) => applyEvent(next, event, now), prev));
+      }
+    }, 500);
     return () => clearInterval(timer);
-  }, [playing, speed, source, dispatch]);
+  }, [playing, speed, source]);
   const selected = agents.find((a) => a.id === selectedId);
   const filtered = agents.filter(
     (a) =>
