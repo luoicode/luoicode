@@ -546,7 +546,8 @@ export default function ZooCanvas({
                     y >= a.bubble.y &&
                     y <= a.bubble.y + a.bubble.h),
               );
-            setHoveredId(hit?.id ?? null);
+            // Keep the last task readable while the pointer travels to its card.
+            if (hit) setHoveredId(hit.id);
             e.currentTarget.style.cursor = hit ? "pointer" : "grab";
           }
         }}
@@ -572,6 +573,7 @@ export default function ZooCanvas({
                     y <= a.bubble.y + a.bubble.h),
               );
             if (hit) onSelect(hit.id);
+            else setHoveredId(null);
           }
           drag.current = null;
           setDragging(false);
