@@ -63,6 +63,7 @@ import {
 } from "@/lib/zoo";
 import PixelAvatar from "./pixel-avatar";
 import ZooCanvas from "./zoo-canvas";
+import { changeMapZoom } from "@/lib/map-camera";
 
 type View = "map" | "agents" | "activity";
 function StatusPill({ status }: { status: Status }) {
@@ -255,9 +256,7 @@ export default function ZooApp() {
   };
   const changeZoom = useCallback(
     (delta: number) =>
-      setZoom((z) =>
-        Math.max(0.6, Math.min(2.5, Math.round((z + delta) * 10) / 10)),
-      ),
+      setZoom((z) => changeMapZoom(z, delta)),
     [],
   );
   function trigger(status: Status, id = eventTarget) {
@@ -554,7 +553,9 @@ export default function ZooApp() {
                         onChange={(e) => setEventTarget(e.target.value)}
                       >
                         <option value="random">
-                          Random agent in this habitat
+                          {filter === "all"
+                            ? "Random resident across the zoo"
+                            : `Random resident in ${habitats.find((h) => h.id === filter)?.short}`}
                         </option>
                         {agents
                           .filter(
@@ -895,7 +896,7 @@ export default function ZooApp() {
                 </div>
                 <span className="map-hint">
                   {view === "map"
-                    ? "Drag to explore · Scroll to zoom"
+                    ? "Drag to explore · Ctrl/⌘ + scroll to zoom"
                     : "Select a resident to peek inside"}
                 </span>
               </div>
@@ -1343,7 +1344,7 @@ export default function ZooApp() {
               <section>
                 <h3>Take a look around</h3>
                 <p>
-                  Drag the map to pan, scroll to zoom, or use the map controls.
+                  Drag the map to pan, Ctrl/⌘ + scroll to zoom, or use the map controls.
                   Pick a habitat to get closer.
                 </p>
               </section>
