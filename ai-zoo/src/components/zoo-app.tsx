@@ -172,6 +172,8 @@ export default function ZooApp() {
     [resetKey, setResetKey] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null),
     [drawerTab, setDrawerTab] = useState("overview");
+  const [selectedLog, setSelectedLog] = useState<Log | null>(null);
+  const selectedLogRef = useRef<HTMLDivElement>(null);
   const [panelTab, setPanelTab] = useState("activity"),
     [search, setSearch] = useState("");
   const [showEvents, setShowEvents] = useState(false),
@@ -232,14 +234,23 @@ export default function ZooApp() {
         .sort((a, b) => b.log.time - a.log.time),
     [agents, filter],
   );
+  const journalLogs = logs.filter(({ agent, log }) =>
+    `${agent.name} ${log.message}`.toLowerCase().includes(search.toLowerCase()),
+  );
+  useEffect(() => {
+    if (drawerTab === "activity" && selectedLog) {
+      selectedLogRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [drawerTab, selectedLog]);
   const working = agents.filter((a) => a.status === "working").length,
     errors = agents.filter((a) => a.status === "error").length;
   const completed = agents.reduce((n, a) => n + a.completed, 0),
     tokens = agents.reduce((n, a) => n + a.tokens, 0);
-  const selectAgent = (id: string) => {
+  const selectAgent = (id: string, log?: Log) => {
     setCopied(false);
     setCopyError(false);
-    setDrawerTab("overview");
+    setSelectedLog(log ?? null);
+    setDrawerTab(log ? "activity" : "overview");
     setSelectedId(id);
   };
   const changeZoom = useCallback(
@@ -788,24 +799,36 @@ export default function ZooApp() {
                 </div>
               ) : (
                 <div className="journal">
-                  {logs
-                    .filter(({ agent, log }) =>
-                      `${agent.name} ${log.message}`
-                        .toLowerCase()
-                        .includes(search.toLowerCase()),
-                    )
-                    .map(({ agent, log }) => (
-                      <LogRow
-                        key={log.id}
-                        log={log}
-                        agent={agent}
-                        now={now}
-                        full
-                        onClick={() => selectAgent(agent.id)}
-                      />
-                    ))}
-                  {!logs.length && (
-                    <p className="empty-state">The journal is warming up…</p>
+                  {journalLogs.map(({ agent, log }) => (
+                    <LogRow
+                      key={log.id}
+                      log={log}
+                      agent={agent}
+                      now={now}
+                      full
+                      onClick={() => selectAgent(agent.id, log)}
+                    />
+                  ))}
+                  {!journalLogs.length && (
+                    <div className="empty-state" role="status">
+                      <Search size={25} />
+                      <h3>
+                        {search ? "No matching activity" : "No activity yet"}
+                      </h3>
+                      <p>
+                        {search
+                          ? "Try another name or message, or clear your search."
+                          : "New events will appear here for this habitat."}
+                      </p>
+                      {search && (
+                        <button
+                          className="button secondary"
+                          onClick={() => setSearch("")}
+                        >
+                          Clear search <X size={13} />
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
@@ -877,7 +900,7 @@ export default function ZooApp() {
                         log={log}
                         agent={agent}
                         now={now}
-                        onClick={() => selectAgent(agent.id)}
+                        onClick={() => selectAgent(agent.id, log)}
                       />
                     ))}
                   </>
@@ -1098,12 +1121,31 @@ export default function ZooApp() {
                 <div className="log-explainer">
                   The latest {selected.logs.length} events for {selected.name}.
                   Up to 100 events are kept per resident in this session.
+                  {selectedLog &&
+                    " The selected event is highlighted below; the profile badge shows current status."}
                 </div>
                 <div className="agent-timeline full-timeline">
-                  {selected.logs.map((log) => (
-                    <div key={log.id}>
+                  {(selectedLog &&
+                  !selected.logs.some((log) => log.id === selectedLog.id)
+                    ? [...selected.logs, selectedLog]
+                    : selected.logs
+                  ).map((log) => (
+                    <div
+                      key={log.id}
+                      ref={
+                        log.id === selectedLog?.id ? selectedLogRef : undefined
+                      }
+                      className={
+                        log.id === selectedLog?.id ? "selected-log" : undefined
+                      }
+                    >
                       <i className={`status-dot dot-${log.status}`} />
                       <span>
+                        {log.id === selectedLog?.id && (
+                          <small className="selected-log-label">
+                            Selected event
+                          </small>
+                        )}
                         <strong>{statusLabel[log.status]}</strong>
                         <p>{log.message}</p>
                         <time>{new Date(log.time).toLocaleTimeString()}</time>

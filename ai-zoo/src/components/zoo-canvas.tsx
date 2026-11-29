@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { habitats, statusLabel, type Agent, type HabitatId } from "@/lib/zoo";
 import { palettes, sprites } from "@/lib/sprites";
+import { speechPreview } from "@/lib/speech";
 
 const W = 1070,
   H = 690;
@@ -303,9 +304,20 @@ export default function ZooCanvas({
   stateRef.current = { agents, filter, zoom, selectedId, onSelect, onZoom };
   const pan = useRef<Point>({ x: 0, y: 0 }),
     drag = useRef<{ start: Point; origin: Point; moved: boolean } | null>(null);
-  const drawn = useRef<{ id: string; x: number; y: number }[]>([]);
+  const drawn = useRef<
+    {
+      id: string;
+      x: number;
+      y: number;
+      bubble?: { x: number; y: number; w: number; h: number };
+    }[]
+  >([]);
   const transform = useRef({ scale: 1, x: 0, y: 0 });
   const [isDragging, setDragging] = useState(false);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const hoveredIdRef = useRef(hoveredId);
+  hoveredIdRef.current = hoveredId;
+  const hovered = agents.find((agent) => agent.id === hoveredId);
   useEffect(() => {
     pan.current = { x: 0, y: 0 };
   }, [resetKey, filter]);
@@ -370,7 +382,8 @@ export default function ZooCanvas({
             : moving
               ? Math.sin(t * 7 + i) * 1.5
               : 0;
-        drawn.current.push({ id: a.id, x, y });
+        const hitArea: (typeof drawn.current)[number] = { id: a.id, x, y };
+        drawn.current.push(hitArea);
         c.fillStyle = "#34472d1b";
         c.beginPath();
         c.ellipse(x, y + 20, 23, 7, 0, 0, Math.PI * 2);
@@ -431,23 +444,27 @@ export default function ZooCanvas({
         c.fillText(a.name, x - nw / 2 + 15, y + 39);
         if (
           (moving && i % 3 === Math.floor(t / 6) % 3) ||
+          a.id === hoveredIdRef.current ||
           a.id === selectedId ||
           a.status === "error"
         ) {
-          const message =
-            a.status === "error"
-              ? "A little help?"
-              : a.task.length > 29
-                ? a.task.slice(0, 28) + "…"
-                : a.task;
+          const lines = speechPreview(a.task);
           c.font = "10px ui-monospace, monospace";
-          const bw = c.measureText(message).width + 20;
+          const bw =
+            Math.max(...lines.map((line) => c.measureText(line).width), 0) + 20;
+          const bh = 10 + lines.length * 13;
+          hitArea.bubble = {
+            x: x - bw / 2,
+            y: y - 34 - bh + bob,
+            w: bw,
+            h: bh,
+          };
           rect(
             c,
             x - bw / 2,
-            y - 57 + bob,
+            y - 34 - bh + bob,
             bw,
-            23,
+            bh,
             a.status === "error" ? "#fff2e7" : "#fffffff2",
           );
           rect(
@@ -459,7 +476,13 @@ export default function ZooCanvas({
             a.status === "error" ? "#fff2e7" : "#fffffff2",
           );
           c.fillStyle = a.status === "error" ? "#b4654e" : "#56604e";
-          c.fillText(message, x - bw / 2 + 10, y - 42 + bob);
+          lines.forEach((line, index) =>
+            c.fillText(
+              line,
+              x - bw / 2 + 10,
+              y - 34 - bh + 14 + index * 13 + bob,
+            ),
+          );
         }
       });
       c.restore();
@@ -486,6 +509,7 @@ export default function ZooCanvas({
         ref={canvasRef}
         aria-label="Interactive pixel-art AI Zoo. Drag to pan, scroll to zoom. Select an agent from the Agents panel for keyboard access."
         onPointerDown={(e) => {
+          setHoveredId(null);
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = {
             start: { x: e.clientX, y: e.clientY },
@@ -510,13 +534,22 @@ export default function ZooCanvas({
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
-            e.currentTarget.style.cursor = drawn.current.some(
-              (a) => Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 32,
-            )
-              ? "pointer"
-              : "grab";
+            const hit = [...drawn.current]
+              .reverse()
+              .find(
+                (a) =>
+                  (Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 45) ||
+                  (a.bubble &&
+                    x >= a.bubble.x &&
+                    x <= a.bubble.x + a.bubble.w &&
+                    y >= a.bubble.y &&
+                    y <= a.bubble.y + a.bubble.h),
+              );
+            setHoveredId(hit?.id ?? null);
+            e.currentTarget.style.cursor = hit ? "pointer" : "grab";
           }
         }}
+        onPointerLeave={() => setHoveredId(null)}
         onPointerCancel={() => {
           drag.current = null;
           setDragging(false);
@@ -527,15 +560,32 @@ export default function ZooCanvas({
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
-            const hit = drawn.current.find(
-              (a) => Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 32,
-            );
+            const hit = [...drawn.current]
+              .reverse()
+              .find(
+                (a) =>
+                  (Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 45) ||
+                  (a.bubble &&
+                    x >= a.bubble.x &&
+                    x <= a.bubble.x + a.bubble.w &&
+                    y >= a.bubble.y &&
+                    y <= a.bubble.y + a.bubble.h),
+              );
             if (hit) onSelect(hit.id);
           }
           drag.current = null;
           setDragging(false);
         }}
       />
+      {hovered && !isDragging && (
+        <div className="agent-speech" role="tooltip">
+          <strong>
+            {hovered.name} <span>· {statusLabel[hovered.status]}</span>
+          </strong>
+          <p>{hovered.task}</p>
+          <small>Click for agent details</small>
+        </div>
+      )}
       <span className="map-corner">
         FIELD VIEW <span>01—04</span>
       </span>
