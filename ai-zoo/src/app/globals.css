@@ -362,6 +362,76 @@ h1 {
   padding-top: 18px;
   flex-shrink: 0;
 }
+.visitor-intro {
+  margin-top: 12px;
+}
+.demo-explanation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #596a50;
+}
+.demo-explanation svg {
+  flex-shrink: 0;
+}
+.visitor-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+}
+.visitor-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #526847;
+}
+.visitor-guide:hover {
+  text-decoration: underline;
+}
+.habitat-discovery {
+  margin-bottom: 20px;
+}
+.habitat-discovery-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+}
+.habitat-discovery-heading h2 {
+  font-size: 13px;
+  font-weight: 600;
+}
+.habitat-discovery-heading > span {
+  font-size: 11px;
+  color: #64735b;
+}
+.habitat-discovery .habitat-summary {
+  margin-top: 0;
+}
+.habitat-discovery .habitat-summary-text strong {
+  font-size: 11px;
+  white-space: normal;
+  line-height: 1.4;
+  max-width: none;
+}
+.habitat-discovery .habitat-summary-text small {
+  font-size: 10px;
+  color: #637459;
+  white-space: normal;
+  line-height: 1.5;
+}
+.roster-empty {
+  padding: 24px 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #637459;
+}
 .simulation-toggle {
   display: flex;
   align-items: center;
