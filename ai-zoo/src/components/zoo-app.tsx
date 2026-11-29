@@ -241,7 +241,7 @@ export default function ZooApp() {
     if (drawerTab === "activity" && selectedLog) {
       selectedLogRef.current?.scrollIntoView({ block: "nearest" });
     }
-  }, [drawerTab, selectedLog]);
+  }, [drawerTab, selectedLog, selectedId]);
   const working = agents.filter((a) => a.status === "working").length,
     errors = agents.filter((a) => a.status === "error").length;
   const completed = agents.reduce((n, a) => n + a.completed, 0),
