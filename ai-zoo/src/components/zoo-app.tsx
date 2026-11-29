@@ -175,6 +175,8 @@ export default function ZooApp() {
     [resetKey, setResetKey] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null),
     [drawerTab, setDrawerTab] = useState("overview");
+  const [selectedLog, setSelectedLog] = useState<Log | null>(null);
+  const selectedLogRef = useRef<HTMLDivElement>(null);
   const [panelTab, setPanelTab] = useState("activity"),
     [search, setSearch] = useState("");
   const [showEvents, setShowEvents] = useState(false),
@@ -266,7 +268,9 @@ export default function ZooApp() {
     setView(next);
     setSearch("");
     window.scrollTo({ top: 0, behavior: "instant" });
-    requestAnimationFrame(() => pageTitle.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() =>
+      pageTitle.current?.focus({ preventScroll: true }),
+    );
   }
   const logs = useMemo(
     () =>
@@ -279,21 +283,26 @@ export default function ZooApp() {
   const journalLogs = logs.filter(({ agent, log }) =>
     `${agent.name} ${log.message}`.toLocaleLowerCase("vi").includes(search.toLocaleLowerCase("vi")),
   );
+  useEffect(() => {
+    if (drawerTab === "activity" && selectedLog) {
+      selectedLogRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [drawerTab, selectedLog, selectedId]);
   const working = agents.filter((a) => a.status === "working").length,
     errors = agents.filter((a) => a.status === "error").length;
   const completed = agents.reduce((n, a) => n + a.completed, 0),
     tokens = agents.reduce((n, a) => n + a.tokens, 0);
-  const selectAgent = (id: string) => {
+  const selectAgent = (id: string, log?: Log) => {
     setCopied(false);
     setCopyError(false);
-    setDrawerTab("overview");
+    setSelectedLog(log ?? null);
+    setDrawerTab(log ? "activity" : "overview");
     setSelectedId(id);
     tutorialTarget.current = id;
     setTutorialStep((step) => step === 2 ? 3 : step);
   };
   const changeZoom = useCallback(
-    (delta: number) =>
-      setZoom((z) => changeMapZoom(z, delta)),
+    (delta: number) => setZoom((z) => changeMapZoom(z, delta)),
     [],
   );
   function trigger(status: Status, id = eventTarget) {
@@ -896,17 +905,35 @@ export default function ZooApp() {
               ) : (
                 <div className="journal">
                   {journalLogs.map(({ agent, log }) => (
-                      <LogRow
-                        key={log.id}
-                        log={log}
-                        agent={agent}
-                        now={now}
-                        full
-                        onClick={() => selectAgent(agent.id)}
-                      />
-                    ))}
+                    <LogRow
+                      key={log.id}
+                      log={log}
+                      agent={agent}
+                      now={now}
+                      full
+                      onClick={() => selectAgent(agent.id, log)}
+                    />
+                  ))}
                   {!journalLogs.length && (
-                    <p className="empty-state" role="status">{search.trim() ? "Không có hoạt động phù hợp. Thử tên hoặc nội dung khác nhé." : "Chưa có hoạt động trong khu này."}</p>
+                    <div className="empty-state" role="status">
+                      <Search size={25} />
+                      <h3>
+                        {search ? "Không có hoạt động phù hợp" : "Chưa có hoạt động"}
+                      </h3>
+                      <p>
+                        {search
+                          ? "Thử tên hoặc nội dung khác, hoặc xóa từ khóa tìm kiếm."
+                          : "Sự kiện mới của khu này sẽ xuất hiện ở đây."}
+                      </p>
+                      {search && (
+                        <button
+                          className="button secondary"
+                          onClick={() => setSearch("")}
+                        >
+                          Xóa tìm kiếm <X size={13} />
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
@@ -972,7 +999,7 @@ export default function ZooApp() {
                         log={log}
                         agent={agent}
                         now={now}
-                        onClick={() => selectAgent(agent.id)}
+                        onClick={() => selectAgent(agent.id, log)}
                       />
                     ))}
                   </>
@@ -1120,7 +1147,7 @@ export default function ZooApp() {
                 <div className="agent-stat-grid">
                   <div>
                     <span>Token đã dùng</span>
-                    <strong>{selected.tokens.toLocaleString()}</strong>
+                    <strong>{selected.tokens.toLocaleString("vi-VN")}</strong>
                   </div>
                   <div>
                     <span>Lượt thực hiện</span>
@@ -1162,15 +1189,33 @@ export default function ZooApp() {
               <>
                 <div className="log-explainer">
                   Có {selected.logs.length} sự kiện mới nhất của {selected.name}. Mỗi thành viên lưu tối đa 100 sự kiện trong phiên này.
+                  {selectedLog && " Sự kiện được chọn được tô sáng bên dưới; nhãn hồ sơ thể hiện trạng thái hiện tại."}
                 </div>
                 <div className="agent-timeline full-timeline">
-                  {selected.logs.map((log) => (
-                    <div key={log.id}>
+                  {(selectedLog &&
+                  !selected.logs.some((log) => log.id === selectedLog.id)
+                    ? [...selected.logs, selectedLog]
+                    : selected.logs
+                  ).map((log) => (
+                    <div
+                      key={log.id}
+                      ref={
+                        log.id === selectedLog?.id ? selectedLogRef : undefined
+                      }
+                      className={
+                        log.id === selectedLog?.id ? "selected-log" : undefined
+                      }
+                    >
                       <i className={`status-dot dot-${log.status}`} />
                       <span>
+                        {log.id === selectedLog?.id && (
+                          <small className="selected-log-label">
+                            Sự kiện đã chọn
+                          </small>
+                        )}
                         <strong>{statusLabel[log.status]}</strong>
                         <p>{log.message}</p>
-                        <time>{new Date(log.time).toLocaleTimeString()}</time>
+                        <time>{new Date(log.time).toLocaleTimeString("vi-VN")}</time>
                       </span>
                     </div>
                   ))}

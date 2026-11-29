@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { habitats, statusLabel, type Agent, type HabitatId } from "@/lib/zoo";
 import { palettes, sprites } from "@/lib/sprites";
+import { speechPreview } from "@/lib/speech";
 import {
   changeMapZoom,
   mapCamera,
@@ -308,9 +309,27 @@ export default function ZooCanvas({
   stateRef.current = { agents, filter, zoom, selectedId, onSelect, onZoom };
   const pan = useRef<Point>({ x: 0, y: 0 }),
     drag = useRef<{ start: Point; origin: Point; moved: boolean } | null>(null);
-  const drawn = useRef<{ id: string; x: number; y: number }[]>([]);
+  const drawn = useRef<
+    {
+      id: string;
+      x: number;
+      y: number;
+      bubble?: { x: number; y: number; w: number; h: number };
+    }[]
+  >([]);
   const transform = useRef({ scale: 1, x: 0, y: 0 });
   const [isDragging, setDragging] = useState(false);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const hoveredIdRef = useRef(hoveredId);
+  hoveredIdRef.current = hoveredId;
+  const hovered = agents.find((agent) => agent.id === hoveredId);
+  useEffect(() => {
+    const dismissSpeech = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setHoveredId(null);
+    };
+    window.addEventListener("keydown", dismissSpeech);
+    return () => window.removeEventListener("keydown", dismissSpeech);
+  }, []);
   useEffect(() => {
     pan.current = { x: 0, y: 0 };
   }, [resetKey, filter]);
@@ -369,7 +388,8 @@ export default function ZooCanvas({
             : moving
               ? Math.sin(t * 7 + i) * 1.5
               : 0;
-        drawn.current.push({ id: a.id, x, y });
+        const hitArea: (typeof drawn.current)[number] = { id: a.id, x, y };
+        drawn.current.push(hitArea);
         c.fillStyle = "#34472d1b";
         c.beginPath();
         c.ellipse(x, y + 20, 23, 7, 0, 0, Math.PI * 2);
@@ -430,23 +450,27 @@ export default function ZooCanvas({
         c.fillText(a.name, x - nw / 2 + 15, y + 39);
         if (
           (moving && i % 3 === Math.floor(t / 6) % 3) ||
+          a.id === hoveredIdRef.current ||
           a.id === selectedId ||
           a.status === "error"
         ) {
-          const message =
-            a.status === "error"
-              ? "A little help?"
-              : a.task.length > 29
-                ? a.task.slice(0, 28) + "…"
-                : a.task;
+          const lines = speechPreview(a.task);
           c.font = "10px ui-monospace, monospace";
-          const bw = c.measureText(message).width + 20;
+          const bw =
+            Math.max(...lines.map((line) => c.measureText(line).width), 0) + 20;
+          const bh = 10 + lines.length * 13;
+          hitArea.bubble = {
+            x: x - bw / 2,
+            y: y - 34 - bh + bob,
+            w: bw,
+            h: bh,
+          };
           rect(
             c,
             x - bw / 2,
-            y - 57 + bob,
+            y - 34 - bh + bob,
             bw,
-            23,
+            bh,
             a.status === "error" ? "#fff2e7" : "#fffffff2",
           );
           rect(
@@ -458,7 +482,13 @@ export default function ZooCanvas({
             a.status === "error" ? "#fff2e7" : "#fffffff2",
           );
           c.fillStyle = a.status === "error" ? "#b4654e" : "#56604e";
-          c.fillText(message, x - bw / 2 + 10, y - 42 + bob);
+          lines.forEach((line, index) =>
+            c.fillText(
+              line,
+              x - bw / 2 + 10,
+              y - 34 - bh + 14 + index * 13 + bob,
+            ),
+          );
         }
       });
       c.restore();
@@ -494,6 +524,7 @@ export default function ZooCanvas({
     <div
       ref={wrapRef}
       className={`canvas-wrap ${isDragging ? "is-dragging" : ""}`}
+      onPointerLeave={() => setHoveredId(null)}
     >
       <canvas
         ref={canvasRef}
@@ -512,6 +543,7 @@ export default function ZooCanvas({
             const dx = e.clientX - drag.current.start.x,
               dy = e.clientY - drag.current.start.y;
             if (drag.current.moved || Math.abs(dx) + Math.abs(dy) > 5) {
+              setHoveredId(null);
               drag.current.moved = true;
               setDragging(true);
               pan.current = mapCamera(
@@ -521,7 +553,10 @@ export default function ZooCanvas({
                   filter: stateRef.current.filter,
                 },
                 stateRef.current.zoom,
-                { x: drag.current.origin.x + dx, y: drag.current.origin.y + dy },
+                {
+                  x: drag.current.origin.x + dx,
+                  y: drag.current.origin.y + dy,
+                },
               ).pan;
               // Discard overshoot at the boundary so reversing never feels stuck.
               drag.current.origin = pan.current;
@@ -532,11 +567,20 @@ export default function ZooCanvas({
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
-            e.currentTarget.style.cursor = drawn.current.some(
-              (a) => Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 32,
-            )
-              ? "pointer"
-              : "grab";
+            const hit = [...drawn.current]
+              .reverse()
+              .find(
+                (a) =>
+                  (Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 45) ||
+                  (a.bubble &&
+                    x >= a.bubble.x &&
+                    x <= a.bubble.x + a.bubble.w &&
+                    y >= a.bubble.y &&
+                    y <= a.bubble.y + a.bubble.h),
+              );
+            // Keep the last task readable while the pointer travels to its card.
+            if (hit) setHoveredId(hit.id);
+            e.currentTarget.style.cursor = hit ? "pointer" : "grab";
           }
         }}
         onPointerCancel={() => {
@@ -550,15 +594,39 @@ export default function ZooCanvas({
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
-            const hit = drawn.current.find(
-              (a) => Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 32,
-            );
+            const hit = [...drawn.current]
+              .reverse()
+              .find(
+                (a) =>
+                  (Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 45) ||
+                  (a.bubble &&
+                    x >= a.bubble.x &&
+                    x <= a.bubble.x + a.bubble.w &&
+                    y >= a.bubble.y &&
+                    y <= a.bubble.y + a.bubble.h),
+              );
             if (hit) onSelect(hit.id);
+            else setHoveredId(null);
           }
           drag.current = null;
           setDragging(false);
         }}
       />
+      {hovered && !isDragging && (
+        <button
+          className="agent-speech"
+          onClick={() => onSelect(hovered.id)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setHoveredId(null);
+          }}
+        >
+          <strong>
+            {hovered.name} <span>· {statusLabel[hovered.status]}</span>
+          </strong>
+          <span className="speech-task">{hovered.task}</span>
+          <span className="text-button">Open agent details →</span>
+        </button>
+      )}
       <span className="map-corner">
         FIELD VIEW <span>01—04</span>
       </span>
