@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./touch.css";
 
 export const metadata: Metadata = {
   title: "AI Zoo — Big ideas. Wild little agents.",
@@ -11,6 +12,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#202a25",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

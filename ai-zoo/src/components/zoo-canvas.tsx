@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { habitats, statusLabel, type Agent, type HabitatId } from "@/lib/zoo";
 import { palettes, sprites } from "@/lib/sprites";
+import { findAnimalAtPoint } from "@/lib/map-hit-test";
 
 const W = 1070,
   H = 690;
@@ -527,9 +528,7 @@ export default function ZooCanvas({
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
-            const hit = drawn.current.find(
-              (a) => Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 32,
-            );
+            const hit = findAnimalAtPoint(drawn.current, { x, y }, tr.scale, e.pointerType);
             if (hit) onSelect(hit.id);
           }
           drag.current = null;

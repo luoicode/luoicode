@@ -418,12 +418,16 @@ export default function ZooApp() {
             AI ZOO<span className="wordmark-tag">a wild workspace</span>
           </div>
           <div className="topbar-right">
-            <span className="workspace-label">
+            <button
+              className="workspace-label"
+              aria-label="Workspace settings"
+              onClick={() => setSettings(true)}
+            >
               <span className="workspace-icon">
                 <Sprout size={15} />
               </span>{" "}
               Huy’s workspace <ChevronDown size={13} />
-            </span>
+            </button>
             <span className="topbar-divider" />
             <a
               href="https://app.devin.ai/sessions/cb5ce957d35d4e58a00f99ce2658a25f"
@@ -433,7 +437,7 @@ export default function ZooApp() {
             >
               Request changes <ArrowUpRight size={14} />
             </a>
-            <span className="small-avatar">H</span>
+            <span className="small-avatar" aria-hidden="true">H</span>
           </div>
         </header>
 
