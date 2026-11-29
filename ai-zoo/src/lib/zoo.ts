@@ -1,6 +1,9 @@
 export const statuses = ["working", "idle", "error", "success"] as const;
 export type Status = (typeof statuses)[number];
 export type Species = "fox" | "bear" | "monkey" | "penguin" | "owl" | "rabbit";
+export const speciesLabel: Record<Species, string> = {
+  fox: "cáo", bear: "gấu", monkey: "khỉ", penguin: "chim cánh cụt", owl: "cú mèo", rabbit: "thỏ",
+};
 export type HabitatId = "safari" | "den" | "aquarium" | "aviary";
 export type Log = {
   id: string;
