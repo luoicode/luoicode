@@ -1,4 +1,14 @@
 /* Keep touch overrides together, after the desktop stylesheet. */
+@media (min-width: 601px) {
+  /* Landscape phones keep the rail and content outside either screen cutout. */
+  .app-shell {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  .sidebar {
+    left: env(safe-area-inset-left);
+  }
+}
+
 @media (max-width: 860px), (pointer: coarse) {
   .nav-button,
   .workspace-label,
