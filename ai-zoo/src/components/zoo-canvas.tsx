@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { habitats, statusLabel, type Agent, type HabitatId } from "@/lib/zoo";
 import { palettes, sprites } from "@/lib/sprites";
+import { findAnimalAtPoint, isSpriteVisible } from "@/lib/map-hit-test";
 import { animationPose } from "@/lib/animation";
 import { speechPreview } from "@/lib/speech";
 import {
@@ -310,11 +311,14 @@ export default function ZooCanvas({
   stateRef.current = { agents, filter, zoom, selectedId, onSelect, onZoom };
   const pan = useRef<Point>({ x: 0, y: 0 }),
     drag = useRef<{ start: Point; origin: Point; moved: boolean } | null>(null);
+  const pendingTap = useRef<string | null>(null);
   const drawn = useRef<
     {
       id: string;
       x: number;
-      y: number;
+       y: number;
+       spriteVisible: boolean;
+       painted: { left: number; top: number; right: number; bottom: number }[];
       bubble?: { x: number; y: number; w: number; h: number };
     }[]
   >([]);
@@ -388,7 +392,18 @@ export default function ZooCanvas({
         const x = Math.round(a.x + pose.dx),
           y = Math.round(a.y + pose.dy);
         const bob = Math.round(pose.bob);
-        const hitArea: (typeof drawn.current)[number] = { id: a.id, x, y };
+        const sprite = sprites[a.species],
+          palette = palettes[a.species];
+        const hitArea: (typeof drawn.current)[number] = {
+          id: a.id, x, y,
+          painted: [],
+          spriteVisible: isSpriteVisible(sprite, { x: x - 24, y: y - 24 + bob }, {
+            left: -ox / scale,
+            top: -oy / scale,
+            right: (width - ox) / scale,
+            bottom: (height - oy) / scale,
+          }, pose),
+        };
         drawn.current.push(hitArea);
         c.fillStyle = "#34472d1b";
         c.beginPath();
@@ -401,20 +416,22 @@ export default function ZooCanvas({
           c.strokeRect(x - 29, y - 29, 58, 58);
           c.setLineDash([]);
         }
-        const sprite = sprites[a.species],
-          palette = palettes[a.species];
         const eyeRow = { fox: 5, bear: 4, monkey: 4, penguin: 3, owl: 5, rabbit: 7 }[a.species];
         sprite.forEach((row, py) =>
           [...row].forEach((cell, px) => {
-            if (cell !== ".")
+            if (cell !== ".") {
+              const left = Math.round(x - 24 + px * 3 + Math.round(py < 8 ? pose.head : 0));
+              const top = Math.round(y - 24 + py * 3 + bob + Math.round(py >= 12 ? pose.feet * (px < 8 ? 1 : -1) : 0));
+              hitArea.painted.push({ left, top, right: left + 3, bottom: top + 3 });
               rect(
                 c,
-                x - 24 + px * 3 + Math.round(py < 8 ? pose.head : 0),
-                y - 24 + py * 3 + bob + Math.round(py >= 12 ? pose.feet * (px < 8 ? 1 : -1) : 0),
+                left,
+                top,
                 3,
                 3,
                 palette[pose.blink && py === eyeRow && cell === "x" ? "a" : cell],
               );
+            }
           }),
         );
         // Status-specific visual language, independent of color.
@@ -450,6 +467,8 @@ export default function ZooCanvas({
         // A tiny nameplate keeps every animal identifiable.
         c.font = "600 10px ui-monospace, monospace";
         const nw = c.measureText(a.name).width + 23;
+        const nameLeft = Math.round(x - nw / 2);
+        hitArea.painted.push({ left: nameLeft, top: y + 27, right: nameLeft + nw, bottom: y + 45 });
         rect(c, x - nw / 2, y + 27, nw, 18, "#ffffffe6");
         rect(c, x - nw / 2 + 5, y + 33, 5, 5, statusColors[a.status]);
         c.fillStyle = "#4c594b";
@@ -471,6 +490,9 @@ export default function ZooCanvas({
             w: bw,
             h: bh,
           };
+          const bubbleLeft = Math.round(hitArea.bubble.x);
+          const bubbleTop = Math.round(hitArea.bubble.y);
+          hitArea.painted.push({ left: bubbleLeft, top: bubbleTop, right: bubbleLeft + bw, bottom: bubbleTop + bh });
           rect(
             c,
             x - bw / 2,
@@ -536,6 +558,7 @@ export default function ZooCanvas({
         ref={canvasRef}
         aria-label="Bản đồ AI Zoo tương tác. Kéo để di chuyển, giữ Ctrl hoặc Command và cuộn để thu phóng. Dùng mục Thành viên để chọn bằng bàn phím."
         onPointerDown={(e) => {
+          pendingTap.current = null;
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = {
@@ -573,17 +596,7 @@ export default function ZooCanvas({
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
-            const hit = [...drawn.current]
-              .reverse()
-              .find(
-                (a) =>
-                  (Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 45) ||
-                  (a.bubble &&
-                    x >= a.bubble.x &&
-                    x <= a.bubble.x + a.bubble.w &&
-                    y >= a.bubble.y &&
-                    y <= a.bubble.y + a.bubble.h),
-              );
+            const hit = findAnimalAtPoint(drawn.current, { x, y }, tr.scale, "mouse");
             // Keep the last task readable while the pointer travels to its card.
             if (hit) setHoveredId(hit.id);
             e.currentTarget.style.cursor = hit ? "pointer" : "grab";
@@ -591,31 +604,29 @@ export default function ZooCanvas({
         }}
         onPointerCancel={() => {
           drag.current = null;
+          pendingTap.current = null;
           setDragging(false);
         }}
         onPointerUp={(e) => {
           if (!drag.current) return;
-          if (!drag.current?.moved) {
+          // Wait for the compatibility click before mounting a dialog. Opening
+          // on pointerup lets the same touch click hit a new drawer button.
+          pendingTap.current = drag.current && !drag.current.moved ? e.pointerType : null;
+          drag.current = null;
+          setDragging(false);
+        }}
+        onClick={(e) => {
+          const pointerType = pendingTap.current;
+          pendingTap.current = null;
+          if (pointerType !== null) {
             const b = e.currentTarget.getBoundingClientRect(),
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
-            const hit = [...drawn.current]
-              .reverse()
-              .find(
-                (a) =>
-                  (Math.abs(a.x - x) < 30 && Math.abs(a.y - y) < 45) ||
-                  (a.bubble &&
-                    x >= a.bubble.x &&
-                    x <= a.bubble.x + a.bubble.w &&
-                    y >= a.bubble.y &&
-                    y <= a.bubble.y + a.bubble.h),
-              );
+            const hit = findAnimalAtPoint(drawn.current, { x, y }, tr.scale, pointerType);
             if (hit) onSelect(hit.id);
             else setHoveredId(null);
           }
-          drag.current = null;
-          setDragging(false);
         }}
       />
       <span className="map-corner">
