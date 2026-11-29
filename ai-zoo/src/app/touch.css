@@ -139,6 +139,9 @@
     gap: 8px;
     flex-wrap: wrap;
   }
+  .heading-actions .event-anchor {
+    margin-left: auto;
+  }
   .heading-actions .button,
   .simulation-toggle {
     font-size: 11px;
