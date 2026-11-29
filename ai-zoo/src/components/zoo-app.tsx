@@ -490,7 +490,7 @@ export default function ZooApp() {
           <div className="topbar-right">
             <button
               className="workspace-label"
-              aria-label="Cài đặt không gian"
+              aria-label="Không gian của Huy — Cài đặt không gian"
               onClick={() => setSettings(true)}
             >
               <span className="workspace-icon">
