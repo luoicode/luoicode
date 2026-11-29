@@ -156,6 +156,7 @@
     height: 30px;
   }
   .metric-info {
+    flex: 1 1 0;
     min-width: 0;
   }
   .metric-info > span {
