@@ -324,6 +324,13 @@ export default function ZooCanvas({
   hoveredIdRef.current = hoveredId;
   const hovered = agents.find((agent) => agent.id === hoveredId);
   useEffect(() => {
+    const dismissSpeech = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setHoveredId(null);
+    };
+    window.addEventListener("keydown", dismissSpeech);
+    return () => window.removeEventListener("keydown", dismissSpeech);
+  }, []);
+  useEffect(() => {
     pan.current = { x: 0, y: 0 };
   }, [resetKey, filter]);
   useEffect(() => {
