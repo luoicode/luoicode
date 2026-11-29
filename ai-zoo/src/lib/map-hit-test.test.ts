@@ -25,6 +25,10 @@ test("zoomed-in animal retains its sprite-sized target and empty space misses", 
   assert.equal(findAnimalAtPoint(animals, { x: 150, y: 200 }, 2, "touch"), undefined);
 });
 
+test("touch selection includes the visible nameplate below an animal", () => {
+  assert.equal(findAnimalAtPoint(animals, { x: 100, y: 139 }, 2, "touch")?.id, "scout");
+});
+
 test("only actually painted sprite pixels inside the viewport are selectable", () => {
   const viewport = { left: 0, top: 0, right: 300, bottom: 600 };
   for (const origin of [

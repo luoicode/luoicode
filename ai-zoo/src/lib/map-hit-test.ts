@@ -27,7 +27,7 @@ export function findAnimalAtPoint(
 ): AnimalPoint | undefined {
   const touch = pointerType === "touch" || pointerType === "pen";
   const rx = touch ? Math.max(30, 22 / scale) : 30;
-  const ry = touch ? Math.max(32, 22 / scale) : 32;
+  const ry = touch ? Math.max(45, 22 / scale) : 45;
   let closest: AnimalPoint | undefined;
   let distance = Infinity;
   for (const animal of animals) {
