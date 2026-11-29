@@ -528,7 +528,15 @@ export default function ZooCanvas({
               tr = transform.current,
               x = (e.clientX - b.left - tr.x) / tr.scale,
               y = (e.clientY - b.top - tr.y) / tr.scale;
-            const hit = findAnimalAtPoint(drawn.current, { x, y }, tr.scale, e.pointerType);
+            const hit = findAnimalAtPoint(
+              drawn.current, { x, y }, tr.scale, e.pointerType,
+              {
+                left: -tr.x / tr.scale,
+                top: -tr.y / tr.scale,
+                right: (b.width - tr.x) / tr.scale,
+                bottom: (b.height - tr.y) / tr.scale,
+              },
+            );
             if (hit) onSelect(hit.id);
           }
           drag.current = null;
