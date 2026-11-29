@@ -1035,8 +1035,13 @@ export default function ZooApp() {
           </div>
           <div className="drawer-body">
             <div className="agent-identifier">
-              <span>AGENT ID</span><code>{selected.id}</code>
-              {copyError && <small role="status">Couldn’t copy. Select the ID above to copy it manually.</small>}
+              <span>AGENT ID</span>
+              <code>{selected.id}</code>
+              {copyError && (
+                <small role="status">
+                  Couldn’t copy. Select the ID above to copy it manually.
+                </small>
+              )}
             </div>
             {drawerTab === "overview" ? (
               <>
