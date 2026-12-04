@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080f14">
+  <meta name="description" content="Một hòn đảo nhỏ, một cây cổ thụ, và cả vũ trụ được dệt từ ký tự. Chạm để thả sao, kéo để xoay, đổi mùa để mơ.">
+  <meta property="og:title" content="Miền ký tự — Một khoảng lặng giữa vũ trụ">
+  <meta property="og:description" content="Khu vườn ASCII sống động. Một món quà nhỏ cho trí tưởng tượng.">
+  <title>Miền ký tự — Một khoảng lặng giữa vũ trụ</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/app.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Miền ký tự — trang chủ"><span class="brand-icon" aria-hidden="true">✳</span> miền ký tự<span class="wordmark-dot">.</span></a>
+      <div class="header-note"><span class="live-dot"></span> MỘT THẾ GIỚI ĐANG THỞ</div>
+      <button id="about-open" class="text-button">Về khu vườn <span aria-hidden="true">↗</span></button>
+    </header>
+
+    <main>
+      <section class="experience" aria-labelledby="title">
+        <div class="intro">
+          <p class="eyebrow"><span class="small-line"></span> THỬ NGHIỆM SỐ 001</p>
+          <h1 id="title">Một khoảng lặng<br>giữa <em>vũ trụ.</em></h1>
+          <p class="intro-copy">Không một tấm ảnh. Không một thước phim.<br>Chỉ những ký tự nhỏ, cùng nhau làm nên<br>một thế giới đang sống.</p>
+          <button class="primary-button" id="wish"><span aria-hidden="true">✧</span> Gửi một điều ước <span class="button-arrow" aria-hidden="true">↗</span></button>
+          <p class="wish-caption" id="wish-caption" aria-live="polite">Có những điều, cứ gửi cho các vì sao.</p>
+          <div class="intro-coordinate" aria-hidden="true"><span>10°46′ N &nbsp; 106°41′ E</span><span>Ở đâu đó, trong trí tưởng tượng.</span></div>
+        </div>
+
+        <div class="scene-wrap" id="scene-wrap">
+          <div class="scene-topline"><span><span class="live-dot"></span> LIVE ASCII</span><span id="glyph-count">ĐANG DỆT THẾ GIỚI</span></div>
+          <canvas id="scene" tabindex="0" aria-label="Khu vườn ASCII 3D: cây trên đảo bay dưới vầng trăng. Kéo để xoay, chạm để tạo sao. Dùng phím mũi tên để xoay, Enter để tạo sao.">Trình duyệt của bạn chưa hỗ trợ Canvas. Hãy thử Chrome hoặc Safari mới nhất.</canvas>
+          <div class="scene-caption" aria-hidden="true"><span class="scene-number">01 / 04</span><span id="scene-name">VƯỜN XUÂN TRÊN MÂY</span><span class="tiny-cross">+</span></div>
+          <div class="scene-tools">
+            <button id="pause" class="icon-button" aria-label="Tạm dừng chuyển động" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+            <button id="save" class="icon-button" aria-label="Lưu khu vườn thành ảnh PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m-4-4 4 4 4-4M5 15v5h14v-5"/></svg></button>
+          </div>
+          <p class="interaction-hint"><span aria-hidden="true">↔</span> Kéo để xoay <span class="hint-divider">/</span> Chạm để thả sao</p>
+        </div>
+      </section>
+
+      <section class="control-bar" aria-label="Điều khiển khu vườn">
+        <div class="season-label"><span class="eyebrow">MỖI MÙA, MỘT GIẤC MƠ</span><span id="season-poem">Để những khởi đầu nở hoa.</span></div>
+        <div class="seasons" role="group" aria-label="Chọn mùa">
+          <button class="season active" data-season="0" aria-pressed="true"><span class="season-symbol" aria-hidden="true">✿</span><span>Xuân</span><span class="season-index">01</span></button>
+          <button class="season" data-season="1" aria-pressed="false"><span class="season-symbol" aria-hidden="true">☼</span><span>Hạ</span><span class="season-index">02</span></button>
+          <button class="season" data-season="2" aria-pressed="false"><span class="season-symbol autumn-symbol" aria-hidden="true">❧</span><span>Thu</span><span class="season-index">03</span></button>
+          <button class="season" data-season="3" aria-pressed="false"><span class="season-symbol" aria-hidden="true">❄</span><span>Đông</span><span class="season-index">04</span></button>
+        </div>
+        <button id="sound" class="sound-button" aria-pressed="false"><span class="sound-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sound-label">Bật âm thanh</span></button>
+      </section>
+    </main>
+    <footer><span>ĐƯỢC DỆT TỪ <span class="footer-glyphs">. : + * @</span> VÀ MỘT CHÚT MỘNG MƠ</span><span>Made of characters. Full of wonder.</span><span class="footer-signature">DÀNH CHO HUY <span aria-hidden="true">↗</span></span></footer>
+  </div>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <button id="about-close" class="icon-button dialog-close" aria-label="Đóng giới thiệu">×</button>
+    <p class="eyebrow">MỘT CHÚT HẬU TRƯỜNG</p>
+    <h2 id="about-title">Cả một thế giới.<br>Từ những điều rất nhỏ.</h2>
+    <p>Lấy cảm hứng từ nghệ thuật ASCII: dùng các ký tự thay cho điểm ảnh. Cây, đảo, trăng và những vì sao ở đây đều được vẽ bằng chữ, chuyển động trực tiếp trong trình duyệt — không phải video.</p>
+    <p>Kéo khu vườn để ngắm một góc khác. Chạm để thả sao. Chọn mùa bạn thích, hoặc gửi một điều ước và ngắm bầu trời trả lời.</p>
+    <p class="dialog-footnote">Được viết bằng JavaScript + Canvas. Âm thanh được tạo tại chỗ, chỉ bật khi bạn muốn. Không thu thập điều ước hay dữ liệu cá nhân.</p>
+  </dialog>
+  <div id="toast" role="status" class="toast"></div>
+</body>
+</html>
