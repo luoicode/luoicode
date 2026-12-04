@@ -112,7 +112,7 @@ for(const button of document.querySelectorAll('[data-season]'))button.addEventLi
   if(audioOn)tuneSound();render();
 });
 
-function burst(x,y){particles.push(...createBurst(x,y,time,burstSeed++));particles=particles.slice(-650);if(paused)render();}
+function burst(x,y){const born=time-(paused?.45:0);particles.push(...createBurst(x,y,born,burstSeed++));particles=particles.slice(-650);if(paused)render();}
 canvas.addEventListener('pointerdown',event=>{pointer={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,moved:false};canvas.setPointerCapture(event.pointerId);});
 canvas.addEventListener('pointermove',event=>{if(!pointer||pointer.id!==event.pointerId)return;const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;if(Math.hypot(dx,dy)>6)pointer.moved=true;dragYaw+=(event.clientX-pointer.lastX)*.008;pointer.lastX=event.clientX;if(paused)render();});
 canvas.addEventListener('pointerup',event=>{if(pointer?.id!==event.pointerId)return;if(!pointer.moved){const rect=canvas.getBoundingClientRect();burst(event.clientX-rect.left,event.clientY-rect.top);}pointer=null;});
