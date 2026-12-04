@@ -109,7 +109,7 @@ for(const button of document.querySelectorAll('[data-season]'))button.addEventLi
   document.documentElement.style.setProperty('--season',theme.accent);
   document.querySelectorAll('[data-season]').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   $('#season-poem').textContent=theme.poem;$('#scene-name').textContent=theme.name;$('.scene-number').textContent=`0${seasonIndex+1} / 04`;
-  if(audioOn)tuneSound();render();
+  if(audio)tuneSound();render();
 });
 
 function burst(x,y){const born=time-(paused?.45:0);particles.push(...createBurst(x,y,born,burstSeed++));particles=particles.slice(-650);if(paused)render();}
