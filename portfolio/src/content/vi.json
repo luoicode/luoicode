@@ -65,22 +65,34 @@
     ],
     "experience": [
       {
+        "company": "MIZ",
+        "period": "06/2026 – 12/2026",
+        "role": "Branding & Performance Marketing",
+        "description": "- Tham gia triển khai dự án ERP miz.vn và các dự án khách hàng: VINTRANCO CMS, hệ thống điều phối logistics VHT.\n- Phát triển hoạt động marketing cho dịch vụ công nghệ như Apps Script, AppSheet, ERP và tự động hóa; trực tiếp vận hành Meta Ads.\n- Hệ thống hóa hoạt động Marketing; tham gia xây dựng MIZ Workspace dashboard theo dõi chi phí quảng cáo, lead, đơn hàng, doanh thu và tỷ lệ chuyển đổi."
+      },
+      {
         "company": "VIBIO",
-        "period": "2026",
-        "role": "Sáng tạo quảng cáo · Nông nghiệp",
-        "description": "Phát triển ý tưởng nội dung, kịch bản video, hình ảnh, trang đích và chiến dịch quảng cáo."
+        "period": "06/2026 – 12/2026",
+        "role": "R&D, Branding & Performance Marketing",
+        "description": "- Nghiên cứu thị trường, sản phẩm và khách hàng; phối hợp nhà máy xác định giá nhập, giá bán và định hướng kinh doanh.\n- Xây dựng thương hiệu từ đầu; thiết lập Fanpage, landing page bằng Ladipage và CRM.\n- Lên ý tưởng, viết kịch bản và sản xuất khoảng 5 video/tuần; triển khai quảng cáo thử nghiệm với ngân sách khoảng 500.000 đồng/video."
+      },
+      {
+        "company": "DASNOTRI",
+        "period": "04/2026 – 06/2026",
+        "role": "Marketing Ads · Chăn nuôi & Thú cưng",
+        "description": "- Phụ trách quảng cáo sản phẩm Notri Gold trong lĩnh vực chăn nuôi và thú cưng; ngân sách quảng cáo khoảng 100 triệu đồng/tháng.\n- Trực tiếp viết nội dung, xây dựng kịch bản, chỉnh sửa khoảng 5 video quảng cáo/tuần; theo dõi và tối ưu chiến dịch, phối hợp với Sales.\n- Doanh thu cao nhất ghi nhận khoảng 300 triệu đồng."
       },
       {
         "company": "VNB Global",
-        "period": "09/2025 — 12/2025",
-        "role": "Quảng cáo · Ẩm thực tại Philippines",
-        "description": "Phân tích khách hàng, thị trường; triển khai quảng cáo và xây dựng chatbot."
+        "period": "09/2025 – 12/2025",
+        "role": "Marketing Ads · F&B tại Philippines",
+        "description": "- Trực tiếp triển khai quảng cáo cho ngành F&B tại thị trường Philippines; nghiên cứu thị trường, khách hàng và nhu cầu tiêu dùng.\n- Sản xuất trung bình 2 video/ngày (khoảng 14 video/tuần), đồng thời xây dựng nội dung quảng cáo và luồng chatbot hỗ trợ tư vấn/chuyển đổi."
       },
       {
-        "company": "Dasshu",
-        "period": "08/2024 — 08/2025",
-        "role": "Quảng cáo · Nông nghiệp",
-        "description": "Nghiên cứu khách hàng, xây dựng thông điệp quảng cáo; tham gia sản xuất nội dung và tối ưu chiến dịch."
+        "company": "CTCP Chế phẩm Sinh học Dasshu",
+        "period": "08/2024 – 08/2025",
+        "role": "Marketing Ads · Nông nghiệp",
+        "description": "- Nghiên cứu insight khách hàng ngành nông nghiệp; lên ý tưởng và sản xuất 20–50 video/hình ảnh mỗi tuần.\n- Trực tiếp vận hành, tối ưu Meta Ads với ngân sách khoảng 250–300 triệu đồng/tháng; phối hợp Sales cải thiện chất lượng khách hàng và chuyển đổi.\n- Doanh thu trung bình trên 400 triệu đồng/tháng, cao điểm khoảng 700 triệu đồng."
       }
     ],
     "process": [
@@ -180,6 +192,11 @@
       "accent": "#9ebeff",
       "secondary": "#7C5CFF",
       "surface": "#171A22"
+    },
+    "education": {
+      "school": "Đại học Thủy Lợi",
+      "major": "Công nghệ Thông tin",
+      "period": "2020 – 2024"
     }
   },
   "projects": [

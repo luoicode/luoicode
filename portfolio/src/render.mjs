@@ -34,7 +34,7 @@ const copy = {
     selected: '03 · Dự án', workHeading: 'Dự án & Case Studies',
     workIntro: '7 dự án tiêu biểu trải dài từ Performance Marketing, bản địa hóa quốc tế đến AI, Automation và phát triển sản phẩm.',
     featuredBadge: 'Nổi bật', detail: 'Xem Case Study', showing: 'dự án',
-    experienceLabel: '04 · Kinh nghiệm', experienceHeading: 'Hành trình làm việc',
+    experienceLabel: '04 · Kinh nghiệm & Học vấn', experienceHeading: 'Kinh nghiệm làm việc & Học vấn', educationLabel: 'Học vấn',
     processLabel: '05 · Quy trình', processHeading: 'Quy trình 6 bước',
     processSub: 'Mỗi chiến dịch và sản phẩm đều đi qua chu trình nghiên cứu, thử nghiệm và tối ưu bằng dữ liệu.',
     contactLabel: '06 · Liên hệ', contactEmailLabel: 'EMAIL TRỰC TIẾP', contactPhoneLabel: 'ĐIỆN THOẠI / ZALO',
@@ -58,7 +58,7 @@ const copy = {
     selected: '03 · Projects', workHeading: 'Projects & Case Studies',
     workIntro: '7 flagship projects spanning Performance Marketing, international localization, AI tools, automation, and product development.',
     featuredBadge: 'Featured', detail: 'View Case Study', showing: 'projects',
-    experienceLabel: '04 · Experience', experienceHeading: 'Work Experience',
+    experienceLabel: '04 · Experience & Education', experienceHeading: 'Work Experience & Education', educationLabel: 'Education',
     processLabel: '05 · Process', processHeading: '6-Step Working Process',
     processSub: 'Every campaign and product follows a disciplined loop of research, experimentation, and data-led iteration.',
     contactLabel: '06 · Contact', contactEmailLabel: 'DIRECT EMAIL', contactPhoneLabel: 'PHONE / ZALO',
@@ -164,10 +164,11 @@ function projectCard(p, i, lang) {
   const t = copy[lang];
   const loc = p[lang];
   const tags = p.stack.slice(0, 4);
-  return `<article class="project reveal" data-filters="${e(p.filters.join(','))}">
+  return `<article class="project reveal" style="--delay:${(i % 2) * 90}ms" data-filters="${e(p.filters.join(','))}">
     <a class="project-stage" href="${route(lang, p.slug)}" aria-label="${t.detail}: ${e(loc.name)}">
       <div class="media-frame">
-        <img class="lazy-img" src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024" loading="lazy" decoding="async">
+        <img class="lazy-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024" loading="lazy" decoding="async">
+        <noscript><img src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024"></noscript>
       </div>
       <span class="stage-index">${num(i + 1)} / ${num(upgradedProjects.length)}</span>
       ${p.featured ? '<span class="stage-featured">' + t.featuredBadge + '</span>' : ''}
@@ -268,9 +269,10 @@ export function homePage(lang) {
     </div>
     <div class="card timeline-card reveal">
       <div class="experience-list">
-        ${s.experience.map((x, idx) => '<details class="experience-item" ' + (idx === 0 ? 'open' : '') + '><summary><div class="exp-main"><strong>' + e(x.company) + '</strong><span>' + e(x.role) + '</span></div><span class="exp-period">' + e(x.period) + '</span><span class="plus" aria-hidden="true">+</span></summary><p>' + e(x.description) + '</p></details>').join('')}
+        ${s.experience.map((x, idx) => '<details class="experience-item" ' + (idx < 2 ? 'open' : '') + '><summary><div class="exp-main"><strong>' + e(x.company) + '</strong><span>' + e(x.role) + '</span></div><span class="exp-period">' + e(x.period) + '</span><span class="plus" aria-hidden="true">+</span></summary><div class="exp-body">' + paragraphs(x.description) + '</div></details>').join('')}
       </div>
     </div>
+    ${s.education ? '<div class="card education-card reveal"><div><span class="eyebrow">' + t.educationLabel + '</span><h3>' + e(s.education.school) + '</h3><p>' + e(s.education.major) + '</p></div><span class="exp-period">' + e(s.education.period) + '</span></div>' : ''}
   </section>
 
   <section id="process" class="section shell">
@@ -322,7 +324,7 @@ export function projectPage(lang, slug) {
     </div>
     <a href="${e(p.cover)}" target="_blank" rel="noopener noreferrer" class="case-cover lightbox-trigger" data-src="${e(p.cover)}" data-caption="${e(loc.galleryCaption)}" aria-label="${t.zoomHint}: ${e(loc.name)}">
       <div class="media-frame">
-        <img class="lazy-img" src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024" loading="lazy" decoding="async">
+        <img class="lazy-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024" loading="lazy" decoding="async"><noscript><img src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024"></noscript>
       </div>
       <span class="zoom-pill">${t.zoomHint} ↗</span>
     </a>
@@ -346,7 +348,7 @@ export function projectPage(lang, slug) {
       <div class="case-section-label"><span>09</span><h2>${t.secGallery}</h2></div>
       <div class="case-section-copy">
         <a href="${e(p.cover)}" target="_blank" rel="noopener noreferrer" class="gallery-card lightbox-trigger" data-src="${e(p.cover)}" data-caption="${e(loc.galleryCaption)}">
-          <div class="media-frame"><img class="lazy-img" src="${e(p.cover)}" alt="${e(loc.galleryCaption)}" width="1536" height="1024" loading="lazy" decoding="async"></div>
+          <div class="media-frame"><img class="lazy-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${e(p.cover)}" alt="${e(loc.galleryCaption)}" width="1536" height="1024" loading="lazy" decoding="async"><noscript><img src="${e(p.cover)}" alt="${e(loc.galleryCaption)}" width="1536" height="1024"></noscript></div>
           <span>${e(loc.galleryCaption)} · <strong>${t.zoomHint}</strong></span>
         </a>
       </div>

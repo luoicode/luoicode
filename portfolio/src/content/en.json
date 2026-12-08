@@ -27,22 +27,34 @@
     ],
     "experience": [
       {
+        "company": "MIZ",
+        "period": "06/2026 – 12/2026",
+        "role": "Branding & Performance Marketing",
+        "description": "- Contributed to the miz.vn ERP project and client deliveries including VINTRANCO CMS and VHT logistics dispatch system.\n- Grew marketing for tech services including Apps Script, AppSheet, ERP, and automation; directly managed Meta Ads.\n- Systematized marketing operations and helped build the MIZ Workspace dashboard tracking ad spend, leads, orders, revenue, and conversion rate."
+      },
+      {
         "company": "VIBIO",
-        "period": "2026",
-        "role": "Creative Ads · Agriculture",
-        "description": "Developing content ideas, video scripts, visuals, landing pages and advertising campaigns."
+        "period": "06/2026 – 12/2026",
+        "role": "R&D, Branding & Performance Marketing",
+        "description": "- Conducted market, product, and customer research; coordinated with factory partners on unit cost, pricing, and go-to-market direction.\n- Built the brand from scratch; set up Fanpage, Ladipage landing pages, and CRM.\n- Ideated, scripted, and produced ~5 videos/week; ran test ad campaigns at ~500,000 VND per video."
+      },
+      {
+        "company": "DASNOTRI",
+        "period": "04/2026 – 06/2026",
+        "role": "Marketing Ads · Livestock & Pet Care",
+        "description": "- Managed paid advertising for Notri Gold in livestock and pet care with ~100M VND/month ad budget.\n- Wrote copy, scripted, and edited ~5 ad videos/week; monitored and optimized campaigns in close alignment with Sales.\n- Peak recorded revenue reached ~300M VND."
       },
       {
         "company": "VNB Global",
-        "period": "09/2025 — 12/2025",
-        "role": "Marketing Ads · F&B Philippines",
-        "description": "Researching audiences and markets, running advertising and building chatbots."
+        "period": "09/2025 – 12/2025",
+        "role": "Marketing Ads · F&B in Philippines",
+        "description": "- Executed paid acquisition for F&B in the Philippines market, covering market, customer, and demand research.\n- Produced an average of 2 videos/day (~14 videos/week) alongside ad copy and consultation/conversion chatbot flows."
       },
       {
-        "company": "Dasshu",
-        "period": "08/2024 — 08/2025",
+        "company": "Dasshu Bio-Products JSC",
+        "period": "08/2024 – 08/2025",
         "role": "Marketing Ads · Agriculture",
-        "description": "Researching audiences, developing advertising messages, contributing to content production and campaign optimization."
+        "description": "- Researched agricultural customer insights; ideated and produced 20–50 videos and visuals per week.\n- Managed and optimized Meta Ads with ~250–300M VND/month ad spend, working with Sales to improve lead quality and conversion.\n- Average monthly revenue exceeded 400M VND, peaking at ~700M VND."
       }
     ],
     "process": [
@@ -144,7 +156,12 @@
       "surface": "#171A22"
     },
     "faviconUrl": "",
-    "faviconMediaId": "196db4b0-7184-4033-96f7-ae063fdce757"
+    "faviconMediaId": "196db4b0-7184-4033-96f7-ae063fdce757",
+    "education": {
+      "school": "Thuyloi University",
+      "major": "Information Technology",
+      "period": "2020 – 2024"
+    }
   },
   "projects": [
     {

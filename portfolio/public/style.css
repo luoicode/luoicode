@@ -226,11 +226,11 @@ button { font: inherit; color: inherit; }
 .reveal {
   opacity: 1;
   transform: none;
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
 }
 html.js .reveal:not(.is-visible) {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(28px);
 }
 @media (prefers-reduced-motion: reduce) {
   html.js .reveal:not(.is-visible) { opacity: 1; transform: none; }
@@ -266,8 +266,9 @@ html:not(.js) .media-frame::before {
   object-fit: cover;
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
-html.js img.lazy-img { opacity: 0; }
-html.js img.lazy-img.is-loaded { opacity: 1; }
+html:not(.js) img.lazy-img[data-src] { display: none; }
+html.js img.lazy-img { opacity: 0; transform: scale(1.02); transition: opacity 0.45s ease, transform 0.45s ease; }
+html.js img.lazy-img.is-loaded { opacity: 1; transform: scale(1); }
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
@@ -691,13 +692,39 @@ html.js img.lazy-img.is-loaded { opacity: 1; }
   color: var(--muted);
   white-space: nowrap;
 }
-.experience-item p {
-  margin: 0;
+.exp-body {
   padding: 0 24px 22px;
+  max-width: 74ch;
+}
+.exp-body p {
+  margin: 0 0 8px;
   color: var(--ink-secondary);
   font-size: 0.94rem;
-  max-width: 72ch;
+  line-height: 1.65;
 }
+.exp-body p:last-child { margin-bottom: 0; }
+.exp-body p.bullet {
+  position: relative;
+  padding-left: 16px;
+}
+.exp-body p.bullet::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--muted);
+}
+.education-card {
+  margin-top: 16px;
+  padding: 20px 24px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.education-card .eyebrow { margin-bottom: 4px; }
+.education-card h3 { margin: 0 0 2px; font-size: 1.04rem; }
+.education-card p { margin: 0; color: var(--ink-secondary); font-size: 0.92rem; }
 
 /* Process */
 .process-grid {
