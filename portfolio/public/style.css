@@ -341,11 +341,6 @@ html.js img.lazy-img.is-loaded { opacity: 1; }
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
-  filter: grayscale(100%) contrast(1.04);
-  transition: filter 0.35s ease;
-}
-.hero-profile-card:hover .hero-portrait-wrap img {
-  filter: grayscale(0%);
 }
 .hero-profile-meta {
   padding: 18px 20px;
