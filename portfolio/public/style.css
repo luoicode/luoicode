@@ -978,6 +978,7 @@ html.js img.lazy-img.is-loaded { opacity: 1; }
 .not-found p { margin: 0 0 24px; color: var(--ink-secondary); }
 
 /* Native dialog Lightbox */
+html:has(.lightbox[open]) { overflow: hidden; }
 .lightbox {
   padding: 24px;
   border: none;
