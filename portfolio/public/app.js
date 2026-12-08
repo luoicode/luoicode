@@ -23,6 +23,19 @@ matchMedia('(min-width: 1025px)').addEventListener('change', event => {
   if (event.matches) closeMenu();
 });
 
+// Smooth lazy-image loading with skeleton fade-out
+document.querySelectorAll('img.lazy-img').forEach(img => {
+  const done = () => {
+    img.classList.add('is-loaded');
+    img.closest('.media-frame')?.classList.add('is-loaded');
+  };
+  if (img.complete && img.naturalWidth > 0) done();
+  else {
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+  }
+});
+
 // Multi-category project filtering
 document.querySelectorAll('[data-filter]').forEach(button => {
   button.addEventListener('click', () => {
@@ -44,21 +57,6 @@ document.querySelectorAll('[data-filter]').forEach(button => {
   });
 });
 
-// Subtle 3D tilt on project cards
-if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.querySelectorAll('.project').forEach(card => {
-    card.addEventListener('pointermove', event => {
-      const r = card.getBoundingClientRect();
-      const x = (event.clientX - r.left) / r.width - 0.5;
-      const y = (event.clientY - r.top) / r.height - 0.5;
-      card.style.transform = 'perspective(900px) rotateX(' + (-y * 4).toFixed(2) + 'deg) rotateY(' + (x * 4).toFixed(2) + 'deg) translateY(-4px)';
-    });
-    card.addEventListener('pointerleave', () => {
-      card.style.transform = '';
-    });
-  });
-}
-
 // Subtle scroll reveal
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
   const revealObserver = new IntersectionObserver(entries => {
@@ -68,7 +66,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
         revealObserver.unobserve(entry.target);
       }
     }
-  }, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+  }, { rootMargin: '0px 0px -30px 0px', threshold: 0.04 });
   document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 } else {
   document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
@@ -89,7 +87,7 @@ if (sections.length && navLinks.length && 'IntersectionObserver' in window) {
   sections.forEach(sec => navObserver.observe(sec));
 }
 
-// Gallery lightbox (native <dialog> traps focus & handles Escape automatically)
+// Native <dialog> lightbox with scroll lock and modifier-click support
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 const lightboxCaption = document.getElementById('lightbox-caption');
