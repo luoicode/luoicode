@@ -75,7 +75,7 @@ const copy = {
 
 const num = n => String(n).padStart(2, '0');
 export const route = (lang, slug) => (lang === 'en' ? '/en' : '') + (slug ? '/work/' + slug + '/' : '/');
-const cv = url => url.replace(/\/edit(?:\?.*)?$/, '/export?format=pdf');
+const cvUrl = '/Nguyen_Huu_Huy_CV_Digital_Marketing.pdf';
 const formatTel = phone => phone.replace(/\s+/g, '').replace(/^0/, '+84');
 
 function header(lang, activeProject) {
@@ -117,7 +117,7 @@ function footer(lang) {
   return `<footer id="contact" class="contact-section">
   <div class="shell">
     <div class="contact-panel reveal">
-      <p class="eyebrow">${t.contactLabel} · ${e(s.availability)}</p>
+      <p class="eyebrow">${t.contactLabel}</p>
       <h2 class="contact-title">${e(s.contactHeadline)}</h2>
       <p class="contact-tagline">${e(pos.tagline)}</p>
       <div class="contact-grid">
@@ -135,7 +135,7 @@ function footer(lang) {
           </div>
           <strong class="contact-value">${e(s.phone)}</strong>
         </a>
-        <a class="contact-card" href="${e(cv(s.cvUrl))}" target="_blank" rel="noopener noreferrer">
+        <a class="contact-card" href="${cvUrl}" target="_blank" rel="noopener noreferrer">
           <div class="contact-card-head">
             <span class="contact-label">${t.contactCvLabel}</span>
             <span class="contact-arrow">${arrowUpRight}</span>
@@ -203,7 +203,7 @@ export function homePage(lang) {
         <p class="hero-tagline">${e(pos.tagline)}</p>
         <div class="hero-actions">
           <a class="button-primary" href="#work">${t.view}${arrowRight}</a>
-          <a class="button-ghost" href="${e(cv(s.cvUrl))}" target="_blank" rel="noopener noreferrer">${t.cv}${arrowUpRight}</a>
+          <a class="button-ghost" href="${cvUrl}" target="_blank" rel="noopener noreferrer">${t.cv}${arrowUpRight}</a>
         </div>
       </div>
       <aside class="hero-profile-card">
@@ -213,7 +213,6 @@ export function homePage(lang) {
         <div class="hero-profile-meta">
           <strong>${e(pos.name)}</strong>
           <span>${e(pos.role)}</span>
-          <small><i aria-hidden="true"></i>${e(s.availability)} · ${e(s.location)}</small>
         </div>
       </aside>
     </div>

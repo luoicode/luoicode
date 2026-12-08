@@ -69,7 +69,9 @@ describe('7 flagship projects & bilingual case studies', () => {
     const html = homePage('vi');
     assert.match(html, /mailto:huyhn045@gmail\.com/);
     assert.match(html, /tel:\+84966962608/);
-    assert.match(html, /export\?format=pdf/);
+    assert.match(html, /\/Nguyen_Huu_Huy_CV_Digital_Marketing\\.pdf/);
+    assert.ok(existsSync(join(publicDir, 'Nguyen_Huu_Huy_CV_Digital_Marketing.pdf')));
+    assert.doesNotMatch(html, /Sẵn sàng nhận dự án tự do/);
     assert.match(notFoundPage('vi'), /<meta name="robots" content="noindex">/);
     const headers = readFileSync(join(publicDir, '_headers'), 'utf8');
     assert.match(headers, /Content-Security-Policy/);
