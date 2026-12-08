@@ -135,7 +135,7 @@ function footer(lang) {
           </div>
           <strong class="contact-value">${e(s.phone)}</strong>
         </a>
-        <a class="contact-card" href="${cvUrl}" target="_blank" rel="noopener noreferrer">
+        <a class="contact-card" href="${cvUrl}" download="Nguyen_Huu_Huy_CV_Digital_Marketing.pdf" target="_blank" rel="noopener noreferrer">
           <div class="contact-card-head">
             <span class="contact-label">${t.contactCvLabel}</span>
             <span class="contact-arrow">${arrowUpRight}</span>
@@ -203,7 +203,7 @@ export function homePage(lang) {
         <p class="hero-tagline">${e(pos.tagline)}</p>
         <div class="hero-actions">
           <a class="button-primary" href="#work">${t.view}${arrowRight}</a>
-          <a class="button-ghost" href="${cvUrl}" target="_blank" rel="noopener noreferrer">${t.cv}${arrowUpRight}</a>
+          <a class="button-ghost" href="${cvUrl}" download="Nguyen_Huu_Huy_CV_Digital_Marketing.pdf" target="_blank" rel="noopener noreferrer">${t.cv}${arrowUpRight}</a>
         </div>
       </div>
       <aside class="hero-profile-card">

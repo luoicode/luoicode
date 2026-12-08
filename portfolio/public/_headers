@@ -5,3 +5,6 @@
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
 /media/*
   Cache-Control: public, max-age=31536000, immutable
+
+/Nguyen_Huu_Huy_CV_Digital_Marketing.pdf
+  Content-Type: application/pdf
