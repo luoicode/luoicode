@@ -1044,6 +1044,8 @@ html.js img.lazy-img.is-loaded { opacity: 1; }
     overflow-y: auto;
   }
   .navigation.is-open { display: flex; }
+  html:not(.js) .header { position: static; }
+  html:not(.js) .header-inner { flex-wrap: wrap; padding: 12px 0; }
   html:not(.js) .navigation {
     display: flex;
     position: static;
@@ -1051,6 +1053,7 @@ html.js img.lazy-img.is-loaded { opacity: 1; }
     flex-wrap: wrap;
     border: none;
     padding: 0;
+    width: 100%;
   }
   .mobile-contact { display: block; font-weight: 700; color: var(--ink) !important; }
   .hero-layout { grid-template-columns: 1fr; gap: 32px; }
