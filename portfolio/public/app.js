@@ -94,8 +94,6 @@ document.querySelectorAll('[data-filter]').forEach(button => {
       if (show) {
         count++;
         project.classList.add('is-visible');
-        const img = project.querySelector('img.lazy-img[data-src]');
-        if (img) loadLazyImage(img);
       }
     });
     const status = document.querySelector('.work-count');
