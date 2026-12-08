@@ -1103,3 +1103,12 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .contact-panel { padding: 24px; }
   .experience-item summary { flex-wrap: wrap; }
 }
+
+/* Pure CSS stagger delays (CSP-safe, no inline styles) */
+.project:nth-child(even) { --delay: 110ms; }
+.pillar-card:nth-child(2),
+.skill-group-card:nth-child(3n+2),
+.process-card:nth-child(3n+2) { --delay: 90ms; }
+.pillar-card:nth-child(3),
+.skill-group-card:nth-child(3n),
+.process-card:nth-child(3n) { --delay: 180ms; }

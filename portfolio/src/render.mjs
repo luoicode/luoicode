@@ -167,10 +167,10 @@ function projectCard(p, i, lang) {
   const t = copy[lang];
   const loc = p[lang];
   const tags = p.stack.slice(0, 4);
-  return `<article class="project reveal" style="--delay:${(i % 2) * 90}ms" data-filters="${e(p.filters.join(','))}">
+  return `<article class="project reveal" data-filters="${e(p.filters.join(','))}">
     <a class="project-stage" href="${route(lang, p.slug)}" aria-label="${t.detail}: ${e(loc.name)}">
       <div class="media-frame">
-        <img class="lazy-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024" loading="lazy" decoding="async">
+        <img class="lazy-img" src="/media/placeholder.svg" data-src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024" loading="lazy" decoding="async">
         <noscript><img src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024"></noscript>
       </div>
       <span class="stage-index">${num(i + 1)} / ${num(upgradedProjects.length)}</span>
@@ -232,7 +232,7 @@ export function homePage(lang) {
         ${pos.aboutParagraphs.map(p => '<p class="about-text">' + e(p) + '</p>').join('')}
       </div>
       <div class="pillar-stack">
-        ${pos.pillars.map((pil, idx) => '<div class="card pillar-card reveal" style="--delay:' + (idx * 90) + 'ms"><span class="step-num">' + num(idx + 1) + '</span><h3>' + e(pil.label) + '</h3><p>' + e(pil.desc) + '</p></div>').join('')}
+        ${pos.pillars.map((pil, idx) => '<div class="card pillar-card reveal"><span class="step-num">' + num(idx + 1) + '</span><h3>' + e(pil.label) + '</h3><p>' + e(pil.desc) + '</p></div>').join('')}
       </div>
     </div>
   </section>
@@ -244,7 +244,7 @@ export function homePage(lang) {
       <p class="section-sub">${t.expertiseSub}</p>
     </div>
     <div class="skill-groups-grid">
-      ${groups.map((g, idx) => '<article class="card skill-group-card reveal" style="--delay:' + ((idx % 3) * 90) + 'ms"><div class="skill-group-head"><span class="skill-group-icon">' + groupIcons[idx % groupIcons.length] + '</span><span class="skill-domain-badge">' + e(g.domain) + '</span><span class="skill-num">' + e(g.index) + '</span></div><h3>' + e(g.title) + '</h3><p class="skill-group-desc">' + e(g.description) + '</p><div class="skill-chips">' + g.skills.slice(0, 5).map(sk => '<span>' + e(sk) + '</span>').join('') + '</div><details class="skill-more"><summary>' + t.showMoreSkills + ' (' + g.skills.length + ') <span class="plus" aria-hidden="true">+</span></summary><div class="skill-chips skill-chips-all">' + g.skills.slice(5).map(sk => '<span>' + e(sk) + '</span>').join('') + '</div><div class="skill-meta-block"><span class="skill-meta-label">' + e(g.metaLabel) + ':</span><div class="skill-meta-chips">' + g.metaItems.map(m => '<span>' + e(m) + '</span>').join('') + '</div></div></details></article>').join('')}
+      ${groups.map((g, idx) => '<article class="card skill-group-card reveal"><div class="skill-group-head"><span class="skill-group-icon">' + groupIcons[idx % groupIcons.length] + '</span><span class="skill-domain-badge">' + e(g.domain) + '</span><span class="skill-num">' + e(g.index) + '</span></div><h3>' + e(g.title) + '</h3><p class="skill-group-desc">' + e(g.description) + '</p><div class="skill-chips">' + g.skills.slice(0, 5).map(sk => '<span>' + e(sk) + '</span>').join('') + '</div><details class="skill-more"><summary>' + t.showMoreSkills + ' (' + g.skills.length + ') <span class="plus" aria-hidden="true">+</span></summary><div class="skill-chips skill-chips-all">' + g.skills.slice(5).map(sk => '<span>' + e(sk) + '</span>').join('') + '</div><div class="skill-meta-block"><span class="skill-meta-label">' + e(g.metaLabel) + ':</span><div class="skill-meta-chips">' + g.metaItems.map(m => '<span>' + e(m) + '</span>').join('') + '</div></div></details></article>').join('')}
     </div>
   </section>
 
@@ -285,7 +285,7 @@ export function homePage(lang) {
       <p class="section-sub">${t.processSub}</p>
     </div>
     <div class="process-grid">
-      ${s.process.map((step, i) => '<article class="card process-card reveal" style="--delay:' + ((i % 3) * 90) + 'ms"><span class="step-num">' + num(i + 1) + '</span><h3>' + e(step.name) + '</h3><p>' + e(step.description) + '</p></article>').join('')}
+      ${s.process.map((step, i) => '<article class="card process-card reveal"><span class="step-num">' + num(i + 1) + '</span><h3>' + e(step.name) + '</h3><p>' + e(step.description) + '</p></article>').join('')}
     </div>
   </section>
 </main>`;
@@ -327,7 +327,7 @@ export function projectPage(lang, slug) {
     </div>
     <a href="${e(p.cover)}" target="_blank" rel="noopener noreferrer" class="case-cover lightbox-trigger" data-src="${e(p.cover)}" data-caption="${e(loc.galleryCaption)}" aria-label="${t.zoomHint}: ${e(loc.name)}">
       <div class="media-frame">
-        <img class="lazy-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024" loading="lazy" decoding="async"><noscript><img src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024"></noscript>
+        <img class="lazy-img" src="/media/placeholder.svg" data-src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024" loading="lazy" decoding="async"><noscript><img src="${e(p.cover)}" alt="${e(loc.name)} — ${e(loc.subtitle)}" width="1536" height="1024"></noscript>
       </div>
       <span class="zoom-pill">${t.zoomHint} ↗</span>
     </a>
@@ -351,7 +351,7 @@ export function projectPage(lang, slug) {
       <div class="case-section-label"><span>09</span><h2>${t.secGallery}</h2></div>
       <div class="case-section-copy">
         <a href="${e(p.cover)}" target="_blank" rel="noopener noreferrer" class="gallery-card lightbox-trigger" data-src="${e(p.cover)}" data-caption="${e(loc.galleryCaption)}">
-          <div class="media-frame"><img class="lazy-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${e(p.cover)}" alt="${e(loc.galleryCaption)}" width="1536" height="1024" loading="lazy" decoding="async"><noscript><img src="${e(p.cover)}" alt="${e(loc.galleryCaption)}" width="1536" height="1024"></noscript></div>
+          <div class="media-frame"><img class="lazy-img" src="/media/placeholder.svg" data-src="${e(p.cover)}" alt="${e(loc.galleryCaption)}" width="1536" height="1024" loading="lazy" decoding="async"><noscript><img src="${e(p.cover)}" alt="${e(loc.galleryCaption)}" width="1536" height="1024"></noscript></div>
           <span>${e(loc.galleryCaption)} · <strong>${t.zoomHint}</strong></span>
         </a>
       </div>
