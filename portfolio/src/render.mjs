@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import vi from './content/vi.json' with { type: 'json' };
 import en from './content/en.json' with { type: 'json' };
 import { positioning, skillGroups, filterList, upgradedProjects } from './data/upgrade.mjs';
@@ -21,6 +23,7 @@ const groupIcons = [
 ];
 
 const portrait = '/media/b711c802-4f85-41ed-8f5b-bb58867ab1c4.webp';
+const assetVersion = createHash('sha256').update(readFileSync(new URL('../public/style.css', import.meta.url))).update(readFileSync(new URL('../public/app.js', import.meta.url))).digest('hex').slice(0, 8);
 
 const copy = {
   vi: {
@@ -229,7 +232,7 @@ export function homePage(lang) {
         ${pos.aboutParagraphs.map(p => '<p class="about-text">' + e(p) + '</p>').join('')}
       </div>
       <div class="pillar-stack">
-        ${pos.pillars.map((pil, idx) => '<div class="card pillar-card reveal"><span class="step-num">' + num(idx + 1) + '</span><h3>' + e(pil.label) + '</h3><p>' + e(pil.desc) + '</p></div>').join('')}
+        ${pos.pillars.map((pil, idx) => '<div class="card pillar-card reveal" style="--delay:' + (idx * 90) + 'ms"><span class="step-num">' + num(idx + 1) + '</span><h3>' + e(pil.label) + '</h3><p>' + e(pil.desc) + '</p></div>').join('')}
       </div>
     </div>
   </section>
@@ -241,7 +244,7 @@ export function homePage(lang) {
       <p class="section-sub">${t.expertiseSub}</p>
     </div>
     <div class="skill-groups-grid">
-      ${groups.map((g, idx) => '<article class="card skill-group-card reveal"><div class="skill-group-head"><span class="skill-group-icon">' + groupIcons[idx % groupIcons.length] + '</span><span class="skill-domain-badge">' + e(g.domain) + '</span><span class="skill-num">' + e(g.index) + '</span></div><h3>' + e(g.title) + '</h3><p class="skill-group-desc">' + e(g.description) + '</p><div class="skill-chips">' + g.skills.slice(0, 5).map(sk => '<span>' + e(sk) + '</span>').join('') + '</div><details class="skill-more"><summary>' + t.showMoreSkills + ' (' + g.skills.length + ') <span class="plus" aria-hidden="true">+</span></summary><div class="skill-chips skill-chips-all">' + g.skills.slice(5).map(sk => '<span>' + e(sk) + '</span>').join('') + '</div><div class="skill-meta-block"><span class="skill-meta-label">' + e(g.metaLabel) + ':</span><div class="skill-meta-chips">' + g.metaItems.map(m => '<span>' + e(m) + '</span>').join('') + '</div></div></details></article>').join('')}
+      ${groups.map((g, idx) => '<article class="card skill-group-card reveal" style="--delay:' + ((idx % 3) * 90) + 'ms"><div class="skill-group-head"><span class="skill-group-icon">' + groupIcons[idx % groupIcons.length] + '</span><span class="skill-domain-badge">' + e(g.domain) + '</span><span class="skill-num">' + e(g.index) + '</span></div><h3>' + e(g.title) + '</h3><p class="skill-group-desc">' + e(g.description) + '</p><div class="skill-chips">' + g.skills.slice(0, 5).map(sk => '<span>' + e(sk) + '</span>').join('') + '</div><details class="skill-more"><summary>' + t.showMoreSkills + ' (' + g.skills.length + ') <span class="plus" aria-hidden="true">+</span></summary><div class="skill-chips skill-chips-all">' + g.skills.slice(5).map(sk => '<span>' + e(sk) + '</span>').join('') + '</div><div class="skill-meta-block"><span class="skill-meta-label">' + e(g.metaLabel) + ':</span><div class="skill-meta-chips">' + g.metaItems.map(m => '<span>' + e(m) + '</span>').join('') + '</div></div></details></article>').join('')}
     </div>
   </section>
 
@@ -282,7 +285,7 @@ export function homePage(lang) {
       <p class="section-sub">${t.processSub}</p>
     </div>
     <div class="process-grid">
-      ${s.process.map((step, i) => '<article class="card process-card reveal"><span class="step-num">' + num(i + 1) + '</span><h3>' + e(step.name) + '</h3><p>' + e(step.description) + '</p></article>').join('')}
+      ${s.process.map((step, i) => '<article class="card process-card reveal" style="--delay:' + ((i % 3) * 90) + 'ms"><span class="step-num">' + num(i + 1) + '</span><h3>' + e(step.name) + '</h3><p>' + e(step.description) + '</p></article>').join('')}
     </div>
   </section>
 </main>`;
@@ -381,5 +384,5 @@ function documentPage(lang, body, project = null, noindex = false) {
   const pos = positioning[lang];
   const title = project ? project[lang].name + ' — ' + pos.name : pos.name + ' — ' + pos.role;
   const description = project ? project[lang].summary : pos.intro;
-  return `<!doctype html><html lang="${lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="#ffffff"><title>${e(title)}</title><meta name="description" content="${e(description)}"><meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:locale" content="${lang === 'vi' ? 'vi_VN' : 'en_US'}"><link rel="alternate" hreflang="vi" href="${route('vi', project?.slug)}"><link rel="alternate" hreflang="en" href="${route('en', project?.slug)}"><link rel="alternate" hreflang="x-default" href="${route('vi', project?.slug)}">${noindex ? '<meta name="robots" content="noindex">' : ''}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/fonts/font.css"><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head><body id="top">${header(lang, project)}${body}${footer(lang)}</body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="#ffffff"><title>${e(title)}</title><meta name="description" content="${e(description)}"><meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:locale" content="${lang === 'vi' ? 'vi_VN' : 'en_US'}"><link rel="alternate" hreflang="vi" href="${route('vi', project?.slug)}"><link rel="alternate" hreflang="en" href="${route('en', project?.slug)}"><link rel="alternate" hreflang="x-default" href="${route('vi', project?.slug)}">${noindex ? '<meta name="robots" content="noindex">' : ''}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/fonts/font.css"><link rel="stylesheet" href="/style.css?v=${assetVersion}"><script type="module" src="/app.js?v=${assetVersion}"></script></head><body id="top">${header(lang, project)}${body}${footer(lang)}</body></html>`;
 }

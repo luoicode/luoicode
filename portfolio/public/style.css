@@ -226,11 +226,12 @@ button { font: inherit; color: inherit; }
 .reveal {
   opacity: 1;
   transform: none;
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+  will-change: opacity, transform;
 }
 html.js .reveal:not(.is-visible) {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(36px);
 }
 @media (prefers-reduced-motion: reduce) {
   html.js .reveal:not(.is-visible) { opacity: 1; transform: none; }
