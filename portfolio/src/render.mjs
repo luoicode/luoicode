@@ -84,7 +84,6 @@ function header(lang, activeProject) {
     </a>
     <nav id="navigation" class="navigation" aria-label="${lang === 'vi' ? 'Điều hướng chính' : 'Main navigation'}">
       <a href="${home}#about">${t.about}</a>
-      <a href="${home}#work">${t.work}</a>
       <a href="${home}#experience">${t.experience}</a>
       <a class="mobile-contact" href="${home}#contact">${t.contactCta}</a>
     </nav>
@@ -240,7 +239,7 @@ export function projectPage(lang, slug) {
 
   const body = `<main id="main" class="page-content case-main">
   <section class="case-hero shell">
-    <a class="back-link" href="${route(lang)}#work">← ${t.home}</a>
+    <a class="back-link" href="${route(lang)}">← ${t.goHome}</a>
     <p class="eyebrow">${num(idx + 1)} / ${num(upgradedProjects.length)} · ${e(loc.category)}</p>
     <h1>${e(loc.name)}</h1>
     <p class="case-subtitle">${e(loc.subtitle)}</p>
