@@ -473,6 +473,10 @@ html:not(.js) .filters button { display: none; }
   .weed { width: 19vw; left: -10%; }
   .notes img { width: 76px; }
 }
+/* No script means no pause control, so show the still illustration. */
+html:not(.js) *, html:not(.js) *::before, html:not(.js) *::after { animation: none !important; }
+html:not(.js) .fish { left: 91%; }
+html:not(.js) .fish:nth-child(even) { left: 1%; }
 @media (prefers-reduced-motion: reduce) {
   .motion, html.js .motion { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
