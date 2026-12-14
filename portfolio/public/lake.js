@@ -46,11 +46,54 @@ function throwNet(t) {
 const surface = fog.getContext('2d');
 const trail = document.createElement('canvas');
 const ctx = trail.getContext('2d');
-let mist;
+const mistLayer = document.createElement('canvas');
+const mistCtx = mistLayer.getContext('2d');
+function buildMist(w, h) {
+  mistLayer.width = w;
+  mistLayer.height = h;
+  mistCtx.clearRect(0, 0, w, h);
+  // Subtle base haze, almost clear in upper sky, thicker near the lake surface.
+  const base = mistCtx.createLinearGradient(0, 0, 0, h);
+  base.addColorStop(0, 'rgba(240, 247, 245, 0.05)');
+  base.addColorStop(.36, 'rgba(238, 246, 244, 0.14)');
+  base.addColorStop(.58, 'rgba(241, 248, 246, 0.56)');
+  base.addColorStop(.78, 'rgba(245, 251, 249, 0.78)');
+  base.addColorStop(1, 'rgba(238, 246, 244, 0.62)');
+  mistCtx.fillStyle = base;
+  mistCtx.fillRect(0, 0, w, h);
+  // Patchy organic mist banks hugging the treeline and water surface.
+  const puffs = [
+    [.08, .56, .34, .16, .62],
+    [.28, .66, .38, .18, .72],
+    [.52, .61, .32, .14, .48],
+    [.76, .69, .36, .19, .78],
+    [.94, .58, .30, .16, .66],
+    [.18, .80, .42, .18, .82],
+    [.44, .84, .36, .16, .68],
+    [.68, .82, .40, .17, .75],
+    [.88, .86, .34, .18, .70],
+    [.36, .46, .28, .12, .26],
+    [.72, .44, .30, .13, .30],
+    [.12, .38, .24, .11, .18]
+  ];
+  for (const [px, py, rx, ry, a] of puffs) {
+    mistCtx.save();
+    mistCtx.translate(px * w, py * h);
+    mistCtx.scale(1, (ry * h) / (rx * w));
+    const g = mistCtx.createRadialGradient(0, 0, 0, 0, 0, rx * w);
+    g.addColorStop(0, `rgba(244, 250, 248, ${a})`);
+    g.addColorStop(.52, `rgba(241, 248, 246, ${(a * .45).toFixed(2)})`);
+    g.addColorStop(1, 'rgba(241, 248, 246, 0)');
+    mistCtx.fillStyle = g;
+    mistCtx.beginPath();
+    mistCtx.arc(0, 0, rx * w, 0, Math.PI * 2);
+    mistCtx.fill();
+    mistCtx.restore();
+  }
+}
 function drawFog() {
   surface.globalCompositeOperation = 'copy';
-  surface.fillStyle = mist;
-  surface.fillRect(0, 0, fog.width, fog.height);
+  surface.drawImage(mistLayer, 0, 0);
   surface.globalCompositeOperation = 'destination-in';
   surface.drawImage(trail, 0, 0);
 }
@@ -193,7 +236,7 @@ function render() {
   if (depth === previousDepth) return;
   previousDepth = depth;
   document.documentElement.classList.toggle('submerged', depth === 1);
-  fog.style.opacity = Math.max(0, .74 - depth * .70);
+  fog.style.opacity = Math.max(0, .58 - depth * .55);
   if (window.scrollY < 2 && state === 'under') {
     state = 'surface';
     lake.classList.remove('casting');
@@ -216,13 +259,7 @@ function resize() {
   if (ctx && surface) {
     trail.width = fog.width = Math.ceil(innerWidth / 4);
     trail.height = fog.height = Math.ceil(innerHeight / 4);
-    mist = surface.createLinearGradient(0, 0, 0, fog.height);
-    mist.addColorStop(0, '#eef5f2d8');
-    mist.addColorStop(.3, '#eef5f29e');
-    mist.addColorStop(.52, '#eef5f2de');
-    mist.addColorStop(.68, '#f5faf7f2');
-    mist.addColorStop(.84, '#eef5f2cc');
-    mist.addColorStop(1, '#eef5f2e4');
+    buildMist(fog.width, fog.height);
     ctx.fillRect(0, 0, fog.width, fog.height);
     drawFog();
   }

@@ -62,7 +62,7 @@ body {
 .fog {
   position: fixed;
   z-index: 3;
-  opacity: .74;
+  opacity: .58;
   will-change: opacity;
 }
 /* Blend the reflections into the same water as the timeline. */
@@ -89,7 +89,7 @@ body {
 .angler .reflection { transform-origin: 50% 62%; animation: ripple 3s ease-in-out infinite alternate; }
 /* One clock synchronizes the wave, the bite and the handoff to the pier.
    Scrubbing the net takes over both hands, then resets the idle scene. */
-.lake { --cycle: 12s; }
+.lake { --cycle: 14s; }
 .lake.casting { --cycle: 0s; }
 .head { transform-origin: 322px 142px; animation: profile var(--cycle) ease-in-out infinite; }
 .throw-arm { transform-origin: 330px 164px; animation: rest var(--cycle) ease-in-out infinite; }
@@ -102,72 +102,90 @@ body {
 .rod { transform-origin: 290px 181px; animation: tug var(--cycle) ease-in-out infinite; }
 .tackle { transform-origin: 94px 52px; animation: hang var(--cycle) ease-in-out infinite; }
 .hooked { animation: bite var(--cycle) linear infinite; }
-.landed { animation: land var(--cycle) linear infinite; }
+.nibbler { animation: nibble var(--cycle) ease-in-out infinite; }
+.landed { animation: land var(--cycle) ease-in-out infinite; }
 @keyframes rest {
-  0%, 3%, 28%, 100% { opacity: 1; }
-  5%, 26% { opacity: 0; }
-  40%, 68% { transform: rotate(0deg); }
-  47%, 58% { transform: rotate(23deg); }
+  0%, 3%, 24%, 100% { opacity: 1; transform: rotate(0deg); }
+  5%, 22% { opacity: 0; transform: rotate(0deg); }
+  37%, 41% { transform: rotate(-6deg); }
+  45%, 51% { transform: rotate(26deg); }
+  54%, 58% { transform: rotate(42deg); }
+  63%, 66% { transform: rotate(-44deg); }
+  71% { transform: rotate(0deg); }
 }
 @keyframes profile {
-  0%, 3%, 28%, 100% { opacity: 1; transform: none; }
-  5%, 26% { opacity: 0; transform: scaleX(.8); }
-  37% { transform: rotate(-8deg); }
-  49%, 58% { transform: rotate(10deg); }
+  0%, 3%, 24%, 100% { opacity: 1; transform: none; }
+  5%, 22% { opacity: 0; transform: scaleX(.8); }
+  35%, 41% { transform: rotate(-7deg); }
+  46%, 56% { transform: rotate(10deg); }
+  62%, 67% { transform: rotate(14deg); }
+  72% { transform: none; }
 }
 @keyframes greet {
-  0%, 4%, 27%, 100% { opacity: 0; transform: scaleX(.75); }
-  6%, 25% { opacity: 1; transform: scaleX(1); }
+  0%, 4%, 23%, 100% { opacity: 0; transform: scaleX(.75); }
+  6%, 21% { opacity: 1; transform: scaleX(1); }
 }
 @keyframes wave-hand {
-  7%, 13%, 19% { transform: rotate(-18deg); }
-  10%, 16%, 22% { transform: rotate(16deg); }
+  7%, 12%, 17% { transform: rotate(-18deg); }
+  9.5%, 14.5%, 19.5% { transform: rotate(16deg); }
+}
+@keyframes nibble {
+  0%, 24%, 43%, 100% { opacity: 0; transform: translate(12px, 263px); }
+  27% { opacity: .48; transform: translate(48px, 260px); }
+  30% { opacity: .6; transform: translate(67px, 256px) rotate(-6deg); }
+  31.5% { opacity: .52; transform: translate(55px, 259px) rotate(3deg); }
+  33.5% { opacity: .64; transform: translate(69px, 257px) rotate(-8deg); }
+  35% { opacity: .54; transform: translate(58px, 260px) rotate(2deg); }
+  37%, 40% { opacity: .72; transform: translate(73px, 266px) rotate(12deg); }
+  42% { opacity: 0; transform: translate(78px, 258px) rotate(35deg); }
 }
 @keyframes lift {
-  0%, 39%, 69%, 100% { transform: none; }
-  47%, 57% { transform: rotate(25deg); }
+  0%, 36%, 72%, 100% { transform: none; }
+  38%, 41% { transform: rotate(-4deg); }
+  46%, 57% { transform: rotate(27deg); }
+  62%, 67% { transform: rotate(18deg); }
 }
 @keyframes tug {
-  0%, 31%, 34%, 37%, 69%, 100% { transform: none; }
-  32.5% { transform: rotate(-3.5deg); }
-  35.5% { transform: rotate(-5deg); }
-  39%, 41%, 43% { transform: rotate(-8deg); }
-  40%, 42% { transform: rotate(-5.5deg); }
-  48%, 57% { transform: rotate(15deg); }
+  0%, 29%, 32%, 35%, 72%, 100% { transform: none; }
+  30.5% { transform: rotate(-3.5deg); }
+  33.5% { transform: rotate(-5.5deg); }
+  37%, 39%, 41% { transform: rotate(-9.5deg); }
+  38%, 40% { transform: rotate(-6.5deg); }
+  46%, 57% { transform: rotate(17deg); }
+  62%, 67% { transform: rotate(10deg); }
 }
 @keyframes hang {
-  0%, 31%, 34%, 37%, 69%, 100% { transform: none; }
-  32.5% { transform: rotate(3.5deg); }
-  35.5% { transform: rotate(5deg); }
-  39%, 41%, 43% { transform: rotate(8deg); }
-  40%, 42% { transform: rotate(5.5deg); }
-  48%, 57% { transform: rotate(-40deg); }
+  0%, 29%, 32%, 35%, 72%, 100% { transform: none; }
+  30.5% { transform: rotate(3.5deg); }
+  33.5% { transform: rotate(5.5deg); }
+  37%, 39%, 41% { transform: rotate(9.5deg); }
+  38%, 40% { transform: rotate(6.5deg); }
+  46%, 57% { transform: rotate(-44deg); }
+  62%, 67% { transform: rotate(-28deg); }
 }
 @keyframes bob-tug {
-  0%, 10%, 20%, 30%, 70%, 80%, 90%, 100% { transform: translateY(0); }
-  5%, 15%, 25%, 75%, 85%, 95% { transform: translateY(3px); }
-  32.5% { transform: translateY(8px); }
-  34% { transform: translateY(1px); }
-  35.5% { transform: translateY(11px); }
-  37% { transform: translateY(2px); }
-  39%, 41%, 43% { transform: translateY(16px); }
-  40%, 42% { transform: translateY(10px); }
-  46%, 68% { transform: translateY(0); }
+  0%, 10%, 20%, 28%, 73%, 84%, 94%, 100% { transform: translateY(0); }
+  5%, 15%, 24%, 78%, 89% { transform: translateY(3px); }
+  30.5% { transform: translateY(8px); }
+  32% { transform: translateY(1px); }
+  33.5% { transform: translateY(12px); }
+  35% { transform: translateY(2px); }
+  37%, 39%, 41% { transform: translateY(17px); }
+  38%, 40% { transform: translateY(11px); }
+  45%, 70% { transform: translateY(0); }
 }
 @keyframes bite {
-  0%, 39%, 55%, 100% { opacity: 0; }
-  41%, 54.99% { opacity: 1; }
+  0%, 41%, 56%, 100% { opacity: 0; }
+  42.5%, 55.99% { opacity: 1; }
 }
-/* At full lift, the end of the vertical leader sits at (204, 143). */
+/* Free hand grabs the unhooked fish near (256, 152) and carries it over to the pier beside the cat. */
 @keyframes land {
-  0%, 54.99% { opacity: 0; }
-  55% { transform: translate(204px, 143px) rotate(90deg); opacity: 1; }
-  57% { transform: translate(245px, 49px) rotate(123deg); }
-  59% { transform: translate(289px, 19px) rotate(152deg); }
-  61% { transform: translate(345px, 36px) rotate(169deg); }
-  63% { transform: translate(382px, 108px) rotate(184deg); }
-  65%, 69%, 92% { transform: translate(393px, 204px) rotate(180deg); opacity: 1; }
-  67% { transform: translate(390px, 187px) rotate(193deg); }
+  0%, 55.99% { opacity: 0; }
+  56% { transform: translate(244px, 148px) rotate(90deg); opacity: 1; }
+  59% { transform: translate(294px, 158px) rotate(135deg); opacity: 1; }
+  63% { transform: translate(356px, 174px) rotate(168deg); opacity: 1; }
+  66%, 92% { transform: translate(393px, 204px) rotate(180deg); opacity: 1; }
+  68% { transform: translate(392px, 197px) rotate(186deg); opacity: 1; }
   96%, 100% { transform: translate(393px, 204px) rotate(180deg); opacity: 0; }
 }
 .sun {
@@ -244,22 +262,33 @@ body {
   bottom: 88%;
   transform: translateX(-50%);
   width: max-content;
-  color: #293f40;
-  background: #fffcf3f2;
-  border-radius: 24px;
-  padding: 7px 18px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.48), rgba(238, 248, 246, 0.22));
+  backdrop-filter: blur(14px) saturate(1.45);
+  -webkit-backdrop-filter: blur(14px) saturate(1.45);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow: 0 6px 20px rgba(24, 52, 58, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  color: #253d40;
   margin: 0;
-  font-size: clamp(13px, 1.13vw, 18px);
-  font-weight: 600;
+  font-size: clamp(12.5px, 1.05vw, 16px);
+  font-weight: 500;
+  letter-spacing: -.01em;
   animation: wave var(--cycle) both infinite;
 }
 .hello::after {
   content: '';
   position: absolute;
-  left: calc(50% - 7px);
-  top: 100%;
-  border: 7px solid transparent;
-  border-top-color: #fffcf3f2;
+  left: calc(50% - 5px);
+  top: calc(100% - 5px);
+  width: 9px;
+  height: 9px;
+  background: rgba(245, 251, 250, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-right: 1px solid rgba(255, 255, 255, 0.68);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.68);
+  transform: rotate(45deg);
 }
 .dive {
   z-index: 2;
@@ -314,7 +343,9 @@ html.lake-ready .motion { display: grid; place-items: center; }
 @keyframes flicker { to { transform: skew(-6deg) scaleY(.8); } }
 @keyframes flick { 15%, 38% { transform: rotate(-15deg); } 28%, 50% { transform: rotate(0); } }
 @keyframes wave {
-  0%, 4%, 27%, 100% { opacity: 0; transform: translate(-50%, 6px); }
+  0%, 4%, 23%, 100% { opacity: 0; transform: translate(-50%, 6px); }
+  6%, 21% { opacity: 1; transform: translate(-50%, 0); }
+}
   6%, 25% { opacity: 1; transform: translate(-50%, 0); }
 }
 
@@ -462,7 +493,8 @@ html.lake-ready .motion { display: grid; place-items: center; }
 .fish:nth-of-type(10) { top: 16svh; width: 47px; color: #e8b176; animation-delay: -14s; }
 .fish:nth-of-type(11) { top: 21svh; width: 35px; color: #efe3a7; animation-delay: -15s; }
 .fish:nth-of-type(12) { top: 18%; width: 66px; color: #ef926e; animation-delay: -18s; }
-.fish:nth-of-type(3n+2), .fish:nth-of-type(4) { scale: -1 1; animation-direction: reverse; animation-duration: 25s; }
+.fish:nth-of-type(3n+2), .fish:nth-of-type(4) { animation-direction: reverse; animation-duration: 25s; }
+.fish:nth-of-type(3n+2) use, .fish:nth-of-type(4) use { scale: -1 1; }
 .fish:first-of-type, .fish:nth-of-type(10), .fish:nth-of-type(11), .fish + .school { --passing: .87; }
 @keyframes swim {
   0% { transform: translate(103vw, 0); }
