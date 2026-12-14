@@ -346,8 +346,6 @@ html.lake-ready .motion { display: grid; place-items: center; }
   0%, 4%, 23%, 100% { opacity: 0; transform: translate(-50%, 6px); }
   6%, 21% { opacity: 1; transform: translate(-50%, 0); }
 }
-  6%, 25% { opacity: 1; transform: translate(-50%, 0); }
-}
 
 @media (max-aspect-ratio: 10/11) {
   body { --level: min(86%, 100% - 88px); }
