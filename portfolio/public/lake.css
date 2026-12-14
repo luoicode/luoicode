@@ -502,6 +502,14 @@ html.lake-ready .motion { display: grid; place-items: center; }
   65% { transform: translate(29vw, 16px); }
   100% { transform: translate(-11vw, 0); }
 }
+@keyframes swim-right {
+  0% { transform: translate(-12vw, -12px); }
+  10%, 83% { opacity: .86; }
+  22%, 75% { opacity: var(--passing, .21); }
+  35% { transform: translate(29vw, 16px); }
+  70% { transform: translate(69vw, -25px); }
+  100% { transform: translate(103vw, 0); }
+}
 @keyframes bubbles {
   0% { transform: translate(0, 80px); opacity: 0; }
   25%, 75% { opacity: .8; }
