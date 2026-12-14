@@ -114,8 +114,8 @@ body {
   0%, 3%, 24%, 100% { opacity: 1; transform: rotate(0deg); }
   5%, 22% { opacity: 0; transform: rotate(0deg); }
   37%, 41% { transform: rotate(-6deg); }
-  45%, 51% { transform: rotate(26deg); }
-  54%, 58% { transform: rotate(42deg); }
+  46%, 50% { transform: rotate(18deg); }
+  54%, 57% { transform: rotate(36deg); }
   63%, 66% { transform: rotate(-44deg); }
   71% { transform: rotate(0deg); }
 }
@@ -148,7 +148,8 @@ body {
 @keyframes lift {
   0%, 36%, 72%, 100% { transform: none; }
   38%, 41% { transform: rotate(-4deg); }
-  46%, 57% { transform: rotate(27deg); }
+  46%, 50% { transform: rotate(24deg); }
+  54%, 57% { transform: rotate(22deg); }
   62%, 67% { transform: rotate(18deg); }
 }
 @keyframes tug {
@@ -157,7 +158,8 @@ body {
   33.5% { transform: rotate(-5.5deg); }
   37%, 39%, 41% { transform: rotate(-9.5deg); }
   38%, 40% { transform: rotate(-6.5deg); }
-  46%, 57% { transform: rotate(17deg); }
+  46%, 50% { transform: rotate(18deg); }
+  54%, 57% { transform: rotate(34deg); }
   62%, 67% { transform: rotate(10deg); }
 }
 @keyframes hang {
@@ -166,7 +168,8 @@ body {
   33.5% { transform: rotate(5.5deg); }
   37%, 39%, 41% { transform: rotate(9.5deg); }
   38%, 40% { transform: rotate(6.5deg); }
-  46%, 57% { transform: rotate(-44deg); }
+  46%, 50% { transform: rotate(-42deg); }
+  54%, 57% { transform: rotate(-56deg); }
   62%, 67% { transform: rotate(-28deg); }
 }
 @keyframes bob-tug {
@@ -187,7 +190,7 @@ body {
 /* Free hand grabs the unhooked fish near (256, 152) and carries it over to the pier beside the cat. */
 @keyframes land {
   0%, 55.99% { opacity: 0; }
-  56% { transform: translate(244px, 148px) rotate(90deg); opacity: 1; }
+  56% { transform: translate(276px, 162px) rotate(90deg); opacity: 1; }
   59% { transform: translate(294px, 158px) rotate(135deg); opacity: 1; }
   63% { transform: translate(356px, 174px) rotate(168deg); opacity: 1; }
   66%, 92% { transform: translate(393px, 204px) rotate(180deg); opacity: 1; }
@@ -247,7 +250,7 @@ body {
 .ring { animation: spread 3.6s linear infinite; }
 .ring.second { animation-delay: -1.8s; }
 .bob { animation: bob-tug var(--cycle) ease-in-out infinite; }
-.lake-ready #dock .bob { cursor: pointer; pointer-events: all; }
+.lake-ready .angler .bob { cursor: pointer; pointer-events: all; }
 .reflection { pointer-events: none; }
 .flame { transform-origin: bottom; animation: flicker .62s ease-in-out infinite alternate; }
 .tail { transform-origin: left; animation: flick 5s ease-in-out infinite; }
