@@ -195,7 +195,7 @@ function easeScroll(to, duration, done) {
 }
 
 function startDive() {
-  if (state !== 'surface') return;
+  if (state === 'diving' || state === 'reeling') return;
   if (!active()) {
     window.scrollTo({ top: diveTarget(), behavior: 'instant' });
     state = 'under';
