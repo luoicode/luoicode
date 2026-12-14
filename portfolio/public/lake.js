@@ -1,7 +1,5 @@
 const lake = document.querySelector('.lake');
-const motion = document.querySelector('.motion');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const active = () => !reduced.matches && !document.documentElement.classList.contains('paused');
+const active = () => true;
 const clamp = n => Math.min(1, Math.max(0, n));
 
 const rig = lake.querySelector('.rig');
@@ -267,28 +265,6 @@ function resize() {
   render();
 }
 
-function syncMotion() {
-  if (!active()) {
-    if (transitionFrame) {
-      cancelAnimationFrame(transitionFrame);
-      transitionFrame = 0;
-    }
-    state = window.scrollY > 2 ? 'under' : 'surface';
-    lake.classList.remove('casting');
-    throwNet(0);
-    lake.style.removeProperty('--drift');
-  }
-  previousDepth = null;
-  render();
-}
-
-motion.addEventListener('click', () => {
-  const paused = document.documentElement.classList.toggle('paused');
-  motion.setAttribute('aria-pressed', String(paused));
-  motion.setAttribute('aria-label', paused ? motion.dataset.play : motion.dataset.pause);
-  syncMotion();
-});
-reduced.addEventListener('change', syncMotion);
 window.addEventListener('resize', resize);
 window.addEventListener('scroll', () => {
   if (!frame) frame = requestAnimationFrame(render);

@@ -10,12 +10,10 @@ export const lakeBed = art('bed');
 
 const caption = {
   vi: {
-    pause: 'Tạm dừng chuyển động', play: 'Tiếp tục chuyển động',
     motto: 'Đôi khi, một ý tưởng nhỏ cũng làm mặt hồ gợn sóng.',
     hello: 'Chào bạn, mình là Huy', dive: 'Chạm phao để lặn xuống', reel: 'Thu dây, về đầu trang'
   },
   en: {
-    pause: 'Pause motion', play: 'Resume motion',
     motto: 'Even a small idea can ripple across a lake.',
     hello: 'Hi, I’m Huy', dive: 'Tap the float to dive in', reel: 'Reel in, back to the top'
   }
@@ -39,8 +37,7 @@ export function lakeside(lang) {
     <p class="motto">${c.motto}</p>
     <a class="dive" href="#about">${pointer}${c.dive}</a>
   </section>
-  <canvas class="fog" aria-hidden="true"></canvas>
-  <button type="button" class="motion" aria-label="${c.pause}" data-pause="${c.pause}" data-play="${c.play}" aria-pressed="false"></button>`;
+  <canvas class="fog" aria-hidden="true"></canvas>`;
 }
 
 export function depths(lang) {

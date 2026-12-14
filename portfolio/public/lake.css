@@ -322,32 +322,6 @@ body {
 .dive, .dive:hover { text-decoration: none; }
 .reel:hover { text-decoration: underline; }
 .lake :focus-visible { outline-color: #1b4345; }
-.motion {
-  display: none;
-  position: fixed;
-  z-index: 5;
-  right: 4%;
-  top: 1%;
-  width: 48px;
-  height: 48px;
-  border: 0;
-  background: #f5faf4a6;
-  border-radius: 50%;
-  cursor: pointer;
-  color: #243d44;
-}
-html.lake-ready .motion { display: grid; place-items: center; }
-.motion::before {
-  content: '';
-  width: 12px;
-  height: 17px;
-  border-inline: 4px double;
-}
-.motion[aria-pressed=true]::before {
-  border: 9px solid transparent;
-  border-left: 13px solid;
-  border-right: none;
-}
 @keyframes bob { to { transform: translateY(3px); } }
 @keyframes spread { from { transform: scale(.25); } to { transform: scale(1.45); opacity: 0; } }
 @keyframes flicker { to { transform: skew(-6deg) scaleY(.8); } }
@@ -702,8 +676,6 @@ html:not(.js) .filters button { display: none; }
   .lake-footer { justify-content: start; }
   .lake-footer span { width: 100%; }
   .bed { width: 175%; left: -35%; }
-  .motion { width: 40px; height: 40px; right: 2%; }
-  .submerged .motion { right: auto; left: 7px; }
   .weed { width: 19vw; left: -10%; }
   .portrait { width: 70px; }
 }
@@ -711,11 +683,3 @@ html:not(.js) .filters button { display: none; }
 html:not(.lake-ready) *, html:not(.lake-ready) *::before, html:not(.lake-ready) *::after { animation: none !important; }
 html:not(.lake-ready) .fish { left: 91%; }
 html:not(.lake-ready) .fish:nth-child(even) { left: 1%; }
-@media (prefers-reduced-motion: reduce) {
-  .motion, html.lake-ready .motion { display: none; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .fish { left: 91%; }
-  .fish:nth-child(even) { left: 1%; }
-}
-html.paused { scroll-behavior: auto; }
-.paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; transition: none !important; }
