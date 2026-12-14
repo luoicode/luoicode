@@ -22,6 +22,14 @@
     <path d="M311 143q-10 27-4 55l30 13q15-2 16-21 4-38-15-49z" fill="#b54630"/>
     <path d="M327 148q19 2 19 22l-6 32-36-7q-2-37 8-47z" fill="#db654b"/>
     <path d="M296 137q21 3 43-4l8 14q-19 11-41 2z" fill="#fff2d0"/>
+    <g class="greeting" opacity="0">
+      <path d="M312 155q-14-3-22-17" fill="none" stroke="#c9563e" stroke-linecap="round" stroke-width="12"/>
+      <g class="wave-hand">
+        <path d="M290 138l-5-16" stroke="#db654b" stroke-width="11" stroke-linecap="round"/>
+        <circle cx="284" cy="119" r="6.5" fill="#ffcea1"/>
+        <path d="M280 116l-2-6m4 4l-1-7m4 7l1-6m2 8l3-5" stroke="#ffcea1" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </g>
     <!-- Huy's sun hat and round spectacles. -->
     <g class="head">
       <path d="M300 101q-2 14-6 21l5 2q0 16 20 16l15-5 9-33z" fill="#ffcea1"/>
@@ -79,13 +87,6 @@
       <path d="M-35-10q4-4 8 0m9 0q4-4 8 0M-25-6l3 2 3-2m-14 3-12-2m12 5-10 2m32-5L1-5M-11 0l11 2" stroke="#59362c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     </g>
     <use class="landed" href="#catch" opacity="0"/>
-  </g>
-  <g class="greeting" opacity="0">
-    <path d="M335 164q10 7 26-5" fill="none" stroke="#bd513b" stroke-linecap="round" stroke-width="14"/>
-    <g class="wave-hand">
-      <path d="M361 159l7-23" stroke="#ce5840" stroke-width="14" stroke-linecap="round"/>
-      <path d="M363 134q-8-10-3-10l3 3q1-13 4-8l1 6q3-13 5-7l-1 8q5-8 6-4l-4 11q-5 6-11 1" fill="#ffcea1"/>
-    </g>
   </g>
   <g class="throw-arm">
     <path d="M337 161q2 15-12 26l-21 2-4-11 22-19q8-5 15 2" fill="#c04d38"/>

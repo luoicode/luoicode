@@ -151,44 +151,23 @@ function footer(lang) {
 </dialog>`;
 }
 
-function lakeProjects(lang) {
-  const t = copy[lang];
-  return `<section id="work" class="chapter">
-    <h2>${t.work}</h2>
-    <div class="filters" role="group" aria-label="${lang === 'vi' ? 'Lọc dự án' : 'Filter projects'}">
-      ${filterList.map((f, i) => `<button type="button" data-filter="${e(f.id)}" aria-pressed="${i === 0}">${e(f[lang])}</button>`).join('')}
-      <span class="work-count" aria-live="polite" data-suffix="${t.showing}">${num(upgradedProjects.length)} ${t.showing}</span>
-    </div>
-    ${upgradedProjects.map(p => `<article class="project reveal" data-filters="${e(p.filters.join(','))}">
-      <a href="${route(lang, p.slug)}">
-        <div class="media-frame">
-          <img class="lazy-img" src="/media/placeholder.svg" data-src="${e(p.cover)}" width="1536" height="1024" loading="lazy" decoding="async" alt="">
-          <noscript><img src="${e(p.cover)}" alt="" width="1536" height="1024"></noscript>
-        </div>
-        <div>
-          <small>${e(p.timeline)} · ${e(p[lang].category)}</small>
-          <h3>${e(p[lang].name)} ${arrowUpRight}</h3>
-          <p>${e(p[lang].summary)}</p>
-        </div>
-      </a>
-    </article>`).join('')}
-  </section>`;
-}
-
 function lakeExperience(lang, s) {
   const t = copy[lang];
   return `<section id="experience" class="chapter">
     <h2>${t.experience}</h2>
     <ol class="jobs">
-      ${s.experience.map((job, i) => `<li class="entry reveal">
+      ${s.experience.map((job, i) => {
+        const lines = job.description.split('\n').map(l => l.replace(/^-\s*/, '').trim()).filter(Boolean);
+        return `<li class="entry reveal">
         <div>
           <span class="node">${groupIcons[i % groupIcons.length]}</span>
           <small>${e(job.period)}</small>
           <h3>${e(job.role)}</h3>
           <span>${e(job.company)}</span>
         </div>
-        <p>${e(job.description.replace(/^- /gm, '').replaceAll('\n', ' '))}</p>
-      </li>`).join('')}
+        <ul class="job-points">${lines.map(line => `<li>${e(line)}</li>`).join('')}</ul>
+      </li>`;
+      }).join('')}
     </ol>
     <div class="entry reveal">
       <div><small>${e(s.education.period)}</small><h3>${t.educationLabel}</h3></div>
@@ -218,14 +197,12 @@ export function homePage(lang) {
           <p class="bio">${intro}</p>
           <nav class="shortcuts" aria-label="${t.menu}">
             <a href="#experience">${t.experience}</a>
-            <a href="#work">${t.view}</a>
             <a href="${cvUrl}" download>${t.cv} ↓</a>
             <a href="#contact">${t.contactCta}</a>
             <a lang="${other}" hreflang="${other}" href="${route(other)}">${other === 'vi' ? 'Tiếng Việt' : 'English'}</a>
           </nav>
         </section>
         ${lakeExperience(lang, s)}
-        ${lakeProjects(lang)}
       </div>
       ${lakeBed}
     </div>

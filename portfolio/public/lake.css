@@ -1,8 +1,35 @@
+/* Newsreader, optical size 60. Split the Vietnamese accents from the Latin set. */
+@font-face {
+  font-family: Newsreader;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/newsreader-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: Newsreader;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/newsreader-regular-vi.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: Newsreader;
+  font-style: italic;
+  font-display: swap;
+  src: url('/fonts/newsreader-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: Newsreader;
+  font-style: italic;
+  font-display: swap;
+  src: url('/fonts/newsreader-italic-vi.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
 html { scroll-padding-top: 0; }
 body {
-  --display: Coiny, var(--font-sans);
-  font-family: var(--display);
-  font-synthesis: none;
+  --display: Newsreader, Georgia, serif;
+  font-family: var(--font-sans);
   --rig: min(73svh, 96vw);
   --float: clamp(7vw, 46vw - var(--rig) * .4, 35vw);
   --level: min(78%, 100% - 88px);
@@ -35,7 +62,7 @@ body {
 .fog {
   position: fixed;
   z-index: 3;
-  opacity: .39;
+  opacity: .74;
   will-change: opacity;
 }
 /* Blend the reflections into the same water as the timeline. */
@@ -69,8 +96,8 @@ body {
 .casting .throw-arm { animation: none; transform-origin: 0 0; }
 .face, .greeting { animation: greet var(--cycle) ease-in-out infinite; }
 .face { transform-origin: 324px 135px; }
-.greeting { transform-origin: 335px 164px; }
-.wave-hand { transform-origin: 361px 159px; animation: wave-hand var(--cycle) ease-in-out infinite; }
+.greeting { transform-origin: 312px 155px; }
+.wave-hand { transform-origin: 290px 138px; animation: wave-hand var(--cycle) ease-in-out infinite; }
 .grip { transform-origin: 325px 162px; animation: lift var(--cycle) ease-in-out infinite; }
 .rod { transform-origin: 290px 181px; animation: tug var(--cycle) ease-in-out infinite; }
 .tackle { transform-origin: 94px 52px; animation: hang var(--cycle) ease-in-out infinite; }
@@ -93,22 +120,39 @@ body {
   6%, 25% { opacity: 1; transform: scaleX(1); }
 }
 @keyframes wave-hand {
-  7%, 13%, 19% { transform: rotate(26deg); }
-  10%, 16%, 22% { transform: rotate(-22deg); }
+  7%, 13%, 19% { transform: rotate(-18deg); }
+  10%, 16%, 22% { transform: rotate(16deg); }
 }
 @keyframes lift {
   0%, 39%, 69%, 100% { transform: none; }
   47%, 57% { transform: rotate(25deg); }
 }
 @keyframes tug {
-  0%, 35%, 37%, 39%, 69%, 100% { transform: none; }
-  36%, 38% { transform: rotate(-2deg); }
-  47%, 57% { transform: rotate(15deg); }
+  0%, 31%, 34%, 37%, 69%, 100% { transform: none; }
+  32.5% { transform: rotate(-3.5deg); }
+  35.5% { transform: rotate(-5deg); }
+  39%, 41%, 43% { transform: rotate(-8deg); }
+  40%, 42% { transform: rotate(-5.5deg); }
+  48%, 57% { transform: rotate(15deg); }
 }
 @keyframes hang {
-  0%, 35%, 37%, 39%, 69%, 100% { transform: none; }
-  36%, 38% { transform: rotate(2deg); }
-  47%, 57% { transform: rotate(-40deg); }
+  0%, 31%, 34%, 37%, 69%, 100% { transform: none; }
+  32.5% { transform: rotate(3.5deg); }
+  35.5% { transform: rotate(5deg); }
+  39%, 41%, 43% { transform: rotate(8deg); }
+  40%, 42% { transform: rotate(5.5deg); }
+  48%, 57% { transform: rotate(-40deg); }
+}
+@keyframes bob-tug {
+  0%, 10%, 20%, 30%, 70%, 80%, 90%, 100% { transform: translateY(0); }
+  5%, 15%, 25%, 75%, 85%, 95% { transform: translateY(3px); }
+  32.5% { transform: translateY(8px); }
+  34% { transform: translateY(1px); }
+  35.5% { transform: translateY(11px); }
+  37% { transform: translateY(2px); }
+  39%, 41%, 43% { transform: translateY(16px); }
+  40%, 42% { transform: translateY(10px); }
+  46%, 68% { transform: translateY(0); }
 }
 @keyframes bite {
   0%, 39%, 55%, 100% { opacity: 0; }
@@ -178,7 +222,7 @@ body {
 }
 .ring { animation: spread 3.6s linear infinite; }
 .ring.second { animation-delay: -1.8s; }
-.bob { animation: bob 2s ease-in-out infinite alternate; }
+.bob { animation: bob-tug var(--cycle) ease-in-out infinite; }
 .lake-ready #dock .bob { cursor: pointer; pointer-events: all; }
 .reflection { pointer-events: none; }
 .flame { transform-origin: bottom; animation: flicker .62s ease-in-out infinite alternate; }
@@ -189,7 +233,7 @@ body {
   top: 32%;
   margin: 0;
   max-width: 65%;
-  font: 400 clamp(19px, 1.65vw, 30px)/1.24 var(--display);
+  font: italic 400 clamp(19px, 1.65vw, 30px)/1.24 var(--display);
   color: #465956;
   letter-spacing: -.035em;
   text-wrap: balance;
@@ -224,7 +268,7 @@ body {
   padding: clamp(54px, 6.6svh, 80px) 10px 14px 0;
   transform: translate(-18px, -22px);
   gap: 9px;
-  font: 400 clamp(16px, 1.2vw, 22px)/1.1 var(--display);
+  font: italic 400 clamp(16px, 1.2vw, 22px)/1.1 var(--display);
   letter-spacing: -.035em;
   border-radius: 12px;
   text-shadow: 0 1px 3px #fff, 0 0 6px #fff, 0 0 9px #e1edef;
@@ -317,6 +361,18 @@ html.lake-ready .motion { display: grid; place-items: center; }
   mask-image: linear-gradient(transparent, black 7%);
   opacity: .85;
   will-change: transform;
+}
+.depths::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(to bottom, #f4fbf9e6, #d7efea88 55%, transparent);
+  box-shadow: 0 2px 18px 4px #e5f7f388;
+  pointer-events: none;
+  z-index: 2;
 }
 .depths::before {
   content: '';
@@ -460,7 +516,7 @@ html.lake-ready .motion { display: grid; place-items: center; }
   position: absolute;
   right: 100%;
   white-space: nowrap;
-  font: 400 clamp(13px, 1vw, 17px) var(--display);
+  font: italic 400 clamp(14px, 1.05vw, 17px) var(--display);
   display: flex;
   align-items: center;
   gap: 9px;
@@ -544,6 +600,16 @@ html.js .story .reveal:not(.is-visible) { transform: translateY(12px); }
   font-weight: 600;
   line-height: 1.4;
 }
+.job-points {
+  margin: 0;
+  padding-left: 1.15em;
+  display: grid;
+  gap: 6px;
+  font-size: clamp(.95rem, 1.15vw, 1.06rem);
+  line-height: 1.65;
+  color: var(--dim);
+}
+.job-points li::marker { color: #9fc7c5; }
 .entry p, .project p {
   font-size: clamp(1rem, 1.25vw, 1.16rem);
   line-height: 1.7;

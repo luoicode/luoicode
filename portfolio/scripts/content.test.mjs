@@ -53,10 +53,9 @@ describe('7 flagship projects & bilingual case studies', () => {
         assert.ok(html.includes(escape(job.company)));
         assert.ok(html.includes(escape(job.role)));
       }
-      for (const p of projectsList) {
-        assert.ok(html.includes(`href="${route(lang, p.slug)}"`));
-        assert.ok(html.includes(`<noscript><img src="${p.cover}"`));
-      }
+      assert.doesNotMatch(html, /(?:id="|#)work"/);
+      assert.match(html, /DASMURAI/);
+      assert.match(html, /DASNOTRI/);
     }
   });
 

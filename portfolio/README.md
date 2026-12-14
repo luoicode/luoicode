@@ -16,7 +16,7 @@ The local preview listens on port 4173. After editing source, run `npm run build
 - `src/lake.mjs` and `src/lake/`: homepage scene and inline SVG artwork.
 - `public/style.css`: shared styles. `public/lake.css` and `public/lake.js` handle the lake, the fishing sequence, fog and underwater motion.
 - `public/media/`: original published project images and Huy’s portrait.
-- `public/fonts/`: self-hosted fonts, including Coiny with Vietnamese accents (see `Coiny-OFL.txt`).
+- `public/fonts/`: self-hosted fonts, including Newsreader with Vietnamese accents (see `Newsreader-OFL.txt`).
 
 This is a new standalone frontend, not the missing source of the old site. It does not recreate its admin/CMS or write to its storage. Information is a checked-in snapshot, so subsequent old-site edits do not sync automatically. No campaign results or metrics have been invented. The GitHub profile README is unchanged.
 

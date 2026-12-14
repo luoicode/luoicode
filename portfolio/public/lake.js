@@ -13,8 +13,9 @@ const mesh = net.querySelector('.mesh');
 const cord = net.querySelector('.cord');
 const splash = rig.querySelector('.splash');
 const fog = document.querySelector('.fog');
-// The static HTML target stays in place even when the float is in the air.
-rig.querySelector('.bob').addEventListener('click', () => lake.querySelector('.dive').click());
+const diveLink = lake.querySelector('.dive');
+const reelLink = document.querySelector('.reel');
+const about = document.querySelector('#about');
 let height;
 
 // The free hand winds back, releases the net, then follows through.
@@ -41,8 +42,7 @@ function throwNet(t) {
   splash.setAttribute('transform', `translate(174 255) scale(${.85 + impact * .55} ${.6 + impact})`);
 }
 
-// A low-resolution veil keeps a soft brush trail without reading pixels.
-// Refill only while the trail fades, never in a permanent render loop.
+// Thicker mist with a small localized cursor brush that gently rolls back in.
 const surface = fog.getContext('2d');
 const trail = document.createElement('canvas');
 const ctx = trail.getContext('2d');
@@ -60,14 +60,14 @@ let refillFrame;
 let lastDraw;
 let lastMove;
 function refill(now) {
-  if (!active() || now - lastMove > 4500) {
+  if (!active() || now - lastMove > 3600) {
     ctx.fillRect(0, 0, fog.width, fog.height);
     drawFog();
     refillFrame = 0;
     lastPoint = null;
     return;
   }
-  ctx.globalAlpha = 1 - Math.exp(-Math.max(0, now - lastDraw) / 920);
+  ctx.globalAlpha = 1 - Math.exp(-Math.max(0, now - lastDraw) / 860);
   ctx.fillRect(0, 0, fog.width, fog.height);
   ctx.globalAlpha = 1;
   drawFog();
@@ -81,8 +81,8 @@ function wipe({ clientX, clientY }) {
   const y = clientY / 4;
   const now = performance.now();
   const from = lastPoint && now - lastMove < 100 ? lastPoint : { x, y };
-  const r = Math.max(24, Math.min(55, fog.width * .15));
-  const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / (r * .4)));
+  const r = Math.max(11, Math.min(22, fog.width * .055));
+  const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / (r * .35)));
   ctx.save();
   ctx.globalCompositeOperation = 'destination-out';
   for (let i = 1; i <= steps; i++) {
@@ -90,7 +90,7 @@ function wipe({ clientX, clientY }) {
     const cy = from.y + (y - from.y) * i / steps;
     const brush = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
     brush.addColorStop(0, '#000');
-    brush.addColorStop(.45, '#000e');
+    brush.addColorStop(.38, '#000c');
     brush.addColorStop(1, 'transparent');
     ctx.fillStyle = brush;
     ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
@@ -105,6 +105,80 @@ function wipe({ clientX, clientY }) {
   }
 }
 
+// Reference-style dive & reel transitions:
+// First downward scroll (or clicking the float) plays the cast, then glides underwater.
+let state = window.scrollY > 2 ? 'under' : 'surface';
+const diveTarget = () => about ? scrollY + about.getBoundingClientRect().top - innerHeight * .26 : height;
+
+function easeScroll(to, duration, done) {
+  const from = window.scrollY;
+  const start = performance.now();
+  const step = now => {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = p < .5 ? 4 * p * p * p : 1 - ((-2 * p + 2) ** 3) / 2;
+    window.scrollTo({ top: from + (to - from) * eased, behavior: 'instant' });
+    if (p < 1) requestAnimationFrame(step);
+    else done();
+  };
+  requestAnimationFrame(step);
+}
+
+function startDive() {
+  if (state !== 'surface') return;
+  if (!active()) {
+    window.scrollTo({ top: diveTarget(), behavior: 'instant' });
+    state = 'under';
+    return;
+  }
+  state = 'diving';
+  lake.classList.add('casting');
+  const castStart = performance.now();
+  const castDur = 760;
+  const playCast = now => {
+    const t = clamp((now - castStart) / castDur);
+    throwNet(t);
+    if (t < 1) {
+      requestAnimationFrame(playCast);
+    } else {
+      easeScroll(diveTarget(), 1450, () => {
+        state = 'under';
+        lake.classList.remove('casting');
+        throwNet(0);
+      });
+    }
+  };
+  requestAnimationFrame(playCast);
+}
+
+function startReel() {
+  if (state === 'diving' || state === 'reeling') return;
+  if (!active()) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    state = 'surface';
+    return;
+  }
+  state = 'reeling';
+  const dur = Math.min(Math.max(window.scrollY * .45, 750), 1600);
+  easeScroll(0, dur, () => {
+    state = 'surface';
+    lake.classList.remove('casting');
+    throwNet(0);
+  });
+}
+
+rig.querySelector('.bob').addEventListener('click', e => { e.preventDefault(); startDive(); });
+diveLink?.addEventListener('click', e => { e.preventDefault(); startDive(); });
+reelLink?.addEventListener('click', e => { e.preventDefault(); startReel(); });
+
+window.addEventListener('wheel', e => {
+  if (state === 'diving' || state === 'reeling') {
+    e.preventDefault();
+  } else if (state === 'surface' && active() && e.deltaY > 0 && window.scrollY < 2) {
+    e.preventDefault();
+    startDive();
+  }
+}, { passive: false });
+
 let frame;
 let previousDepth;
 function render() {
@@ -113,10 +187,18 @@ function render() {
   if (depth === previousDepth) return;
   previousDepth = depth;
   document.documentElement.classList.toggle('submerged', depth === 1);
-  fog.style.opacity = .39 - depth * .32;
+  fog.style.opacity = Math.max(0, .74 - depth * .70);
+  if (window.scrollY < 2 && state === 'under') {
+    state = 'surface';
+    lake.classList.remove('casting');
+    throwNet(0);
+  }
   if (!active()) return;
-  lake.classList.toggle('casting', depth > 0);
-  throwNet(clamp(depth / .6));
+  if (state !== 'diving') {
+    lake.classList.toggle('casting', depth > 0 && depth < .62);
+    if (depth > 0 && depth < .62) throwNet(clamp(depth / .6));
+    else throwNet(0);
+  }
   lake.style.setProperty('--drift', `${depth * height * .13}px`);
 }
 
@@ -129,12 +211,12 @@ function resize() {
     trail.width = fog.width = Math.ceil(innerWidth / 4);
     trail.height = fog.height = Math.ceil(innerHeight / 4);
     mist = surface.createLinearGradient(0, 0, 0, fog.height);
-    mist.addColorStop(0, '#f9fbf58c');
-    mist.addColorStop(.3, '#f9fbf545');
-    mist.addColorStop(.5, '#f9fbf58c');
-    mist.addColorStop(.65, '#f9fbf5');
-    mist.addColorStop(.83, '#f9fbf55c');
-    mist.addColorStop(1, '#f9fbf599');
+    mist.addColorStop(0, '#eef5f2d8');
+    mist.addColorStop(.3, '#eef5f29e');
+    mist.addColorStop(.52, '#eef5f2de');
+    mist.addColorStop(.68, '#f5faf7f2');
+    mist.addColorStop(.84, '#eef5f2cc');
+    mist.addColorStop(1, '#eef5f2e4');
     ctx.fillRect(0, 0, fog.width, fog.height);
     drawFog();
   }
@@ -143,7 +225,8 @@ function resize() {
 }
 
 function syncMotion() {
-  if (reduced.matches) {
+  if (!active()) {
+    lake.classList.remove('casting');
     throwNet(0);
     lake.style.removeProperty('--drift');
   }
@@ -163,6 +246,8 @@ window.addEventListener('scroll', () => {
   if (!frame) frame = requestAnimationFrame(render);
 }, { passive: true });
 window.addEventListener('pointermove', wipe, { passive: true });
-window.addEventListener('touchmove', event => wipe(event.touches[0]), { passive: true });
+window.addEventListener('touchmove', event => {
+  if (event.touches[0]) wipe(event.touches[0]);
+}, { passive: true });
 resize();
 document.documentElement.classList.add('lake-ready');
