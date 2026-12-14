@@ -233,7 +233,9 @@ html.js .motion { display: grid; place-items: center; }
 @media (max-height: 540px) and (min-aspect-ratio: 3/2) {
   .dive { padding-top: 34px; padding-bottom: 0; flex-direction: row-reverse; transform: translate(calc(-100% + 14px), -22px); }
   .dive svg { transform: scaleX(-1); margin-left: 0; }
-  .motto { top: 28%; max-width: 52%; font-size: 17px; }
+}
+@media (max-height: 540px) {
+  .motto { top: 25%; max-width: 70%; font-size: 17px; }
   .sun { width: 38px; }
   .hello { font-size: 12px; padding: 4px 12px; }
 }
