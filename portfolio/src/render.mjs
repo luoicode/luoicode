@@ -151,8 +151,22 @@ function footer(lang) {
 }
 
 const coreSkills = {
-  vi: ['Chỉnh sửa ảnh và video', 'AI Automation', 'Landing Page & Conversion Flow', 'Meta Ads, TikTok Ads', 'Shopify'],
-  en: ['Photo & video editing', 'AI Automation', 'Landing Page & Conversion Flow', 'Meta Ads, TikTok Ads', 'Shopify'],
+  vi: [
+    'Meta Ads, TikTok Ads',
+    'Nghiên cứu thị trường & khách hàng',
+    'Chỉnh sửa hình ảnh và video',
+    'AI Tools & AI Automation',
+    'Landing Page & Conversion Flow',
+    'Shopify & E-commerce',
+  ],
+  en: [
+    'Meta Ads, TikTok Ads',
+    'Market & customer research',
+    'Photo & video editing',
+    'AI Tools & AI Automation',
+    'Landing Page & Conversion Flow',
+    'Shopify & E-commerce',
+  ],
 };
 
 function lakeEducation(lang, s) {
