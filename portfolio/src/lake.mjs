@@ -29,23 +29,36 @@ export function lakeside(lang) {
   const c = caption[lang];
   return `<section class="lake">
     ${hills}
-    <div class="sun"></div><div class="clouds"></div>
+    <div class="sun"></div>
+    <div class="ripples" aria-hidden="true"></div>
     <div class="rig">
       ${angler}
       <h1 class="hello">${c.hello}</h1>
     </div>
     ${camp}
-    <div class="mist"></div>
     <p class="motto">${c.motto}</p>
     <a class="dive" href="#about">${pointer}${c.dive}</a>
-    <button type="button" class="motion" aria-label="${c.pause}" data-pause="${c.pause}" data-play="${c.play}" aria-pressed="false"></button>
-  </section>`;
+  </section>
+  <canvas class="fog" aria-hidden="true"></canvas>
+  <button type="button" class="motion" aria-label="${c.pause}" data-pause="${c.pause}" data-play="${c.play}" aria-pressed="false"></button>`;
 }
 
 export function depths(lang) {
   return `${wildlife}${rays}
   <div class="shoal" aria-hidden="true">
-    ${Array.from({ length: 9 }, () => '<svg class="fish" viewBox="0 0 80 44"><use href="#perch"/></svg>').join('')}
+    <div class="bubbles">${'<i></i>'.repeat(10)}</div>
+    ${Array.from({ length: 12 }, () => '<svg class="fish" viewBox="0 0 80 44"><use href="#perch"/></svg>').join('')}
+    ${Array.from({ length: 3 }, () => `<div class="school">
+      <svg viewBox="0 0 100 68">
+        <use href="#tadpole" x="10" y="7"/>
+        <use href="#tadpole" x="38" y="38"/>
+        <use href="#tadpole" x="62" y="1"/>
+      </svg>
+    </div>`).join('')}
+    <svg class="prawn" viewBox="0 0 64 36"><use href="#shrimp"/></svg>
+    <svg class="prawn" viewBox="0 0 64 36"><use href="#shrimp"/></svg>
+    <svg class="weed" viewBox="0 0 160 230"><use href="#ledge"/></svg>
+    <svg class="weed" viewBox="0 0 160 230"><use href="#ledge"/></svg>
     <svg class="weed" viewBox="0 0 160 230"><use href="#ledge"/></svg>
     <svg class="weed" viewBox="0 0 160 230"><use href="#ledge"/></svg>
   </div>

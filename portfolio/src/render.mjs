@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import vi from './content/vi.json' with { type: 'json' };
 import en from './content/en.json' with { type: 'json' };
-import { positioning, skillGroups, filterList, upgradedProjects } from './data/upgrade.mjs';
+import { positioning, filterList, upgradedProjects } from './data/upgrade.mjs';
 
 export const content = { vi, en: { ...en, media: vi.media } };
 export const projectsList = upgradedProjects;
@@ -28,16 +28,16 @@ const assetVersion = createHash('sha256')
   .update(readFileSync(new URL('../public/style.css', import.meta.url)))
   .update(readFileSync(new URL('../public/app.js', import.meta.url)))
   .update(readFileSync(new URL('../public/lake.css', import.meta.url)))
+  .update(readFileSync(new URL('../public/lake.js', import.meta.url)))
   .digest('hex').slice(0, 8);
 
 const copy = {
   vi: {
-    about: 'Về tôi', expertise: 'Chuyên môn', work: 'Dự án', experience: 'Kinh nghiệm', process: 'Quy trình', contactCta: 'Liên hệ',
+    about: 'Về tôi', work: 'Dự án', experience: 'Kinh nghiệm', contactCta: 'Liên hệ',
     menu: 'Mở menu', close: 'Đóng menu', skip: 'Đến nội dung chính',
     view: 'Xem dự án', cv: 'Tải CV',
     showing: 'dự án',
     educationLabel: 'Học vấn',
-    processHeading: 'Quy trình 6 bước',
     contactLabel: '06 · Liên hệ', contactEmailLabel: 'EMAIL TRỰC TIẾP', contactPhoneLabel: 'ĐIỆN THOẠI / ZALO',
     contactCvLabel: 'HỒ SƠ NĂNG LỰC', contactCvVal: 'Tải bản CV (PDF)', copyBtn: 'Sao chép', copiedBtn: 'Đã chép',
     back: 'Về đầu trang', home: 'Tất cả dự án', role: 'Vai trò', category: 'Danh mục', timeline: 'Thời gian / Trạng thái',
@@ -49,12 +49,11 @@ const copy = {
     notFound: 'Không tìm thấy trang', notFoundBody: 'Đường dẫn này không tồn tại hoặc đã thay đổi. Quay về trang chủ để xem toàn bộ dự án.', goHome: 'Về trang chủ'
   },
   en: {
-    about: 'About', expertise: 'Expertise', work: 'Projects', experience: 'Experience', process: 'Process', contactCta: 'Contact',
+    about: 'About', work: 'Projects', experience: 'Experience', contactCta: 'Contact',
     menu: 'Open menu', close: 'Close menu', skip: 'Skip to content',
     view: 'View projects', cv: 'Download CV',
     showing: 'projects',
     educationLabel: 'Education',
-    processHeading: '6-Step Working Process',
     contactLabel: '06 · Contact', contactEmailLabel: 'DIRECT EMAIL', contactPhoneLabel: 'PHONE / ZALO',
     contactCvLabel: 'RESUME / CV', contactCvVal: 'Download CV (PDF)', copyBtn: 'Copy', copiedBtn: 'Copied',
     back: 'Back to top', home: 'All projects', role: 'Role', category: 'Category', timeline: 'Timeline / Status',
@@ -85,10 +84,8 @@ function header(lang, activeProject) {
     </a>
     <nav id="navigation" class="navigation" aria-label="${lang === 'vi' ? 'Điều hướng chính' : 'Main navigation'}">
       <a href="${home}#about">${t.about}</a>
-      <a href="${home}#expertise">${t.expertise}</a>
       <a href="${home}#work">${t.work}</a>
       <a href="${home}#experience">${t.experience}</a>
-      <a href="${home}#process">${t.process}</a>
       <a class="mobile-contact" href="${home}#contact">${t.contactCta}</a>
     </nav>
     <div class="header-tools">
@@ -217,6 +214,7 @@ export function homePage(lang) {
         <section id="about" class="chapter reveal">
           <span class="node float-node" aria-hidden="true"></span>
           <h2>${t.about}</h2>
+          <img class="portrait" src="${portrait}" width="104" height="104" alt="${e(pos.name)}" loading="lazy">
           <p class="bio">${intro}</p>
           <nav class="shortcuts" aria-label="${t.menu}">
             <a href="#experience">${t.experience}</a>
@@ -228,26 +226,6 @@ export function homePage(lang) {
         </section>
         ${lakeExperience(lang, s)}
         ${lakeProjects(lang)}
-        <section class="chapter notes" id="expertise">
-          <h2>${t.expertise}</h2>
-          <details>
-            <summary>${e(pos.role)}</summary>
-            <img src="${portrait}" width="112" height="112" alt="${e(pos.name)}" loading="lazy">
-            ${pos.aboutParagraphs.map(para => `<p>${e(para)}</p>`).join('')}
-            ${pos.pillars.map(p => `<h3>${e(p.label)}</h3><p>${e(p.desc)}</p>`).join('')}
-            <p>${e(pos.tagline)}</p>
-          </details>
-          ${skillGroups[lang].map(g => `<details>
-            <summary>${e(g.title)}</summary>
-            <p>${e(g.description)}</p>
-            <p>${e(g.skills.join(' · '))}</p>
-            <p>${e(g.metaLabel)}: ${e(g.metaItems.join(' · '))}</p>
-          </details>`).join('')}
-          <details id="process">
-            <summary>${t.processHeading}</summary>
-            ${s.process.map((step, i) => `<h3>${num(i + 1)}. ${e(step.name)}</h3><p>${e(step.description)}</p>`).join('')}
-          </details>
-        </section>
       </div>
       ${lakeBed}
     </div>
@@ -353,7 +331,7 @@ export function notFoundPage(lang = 'vi') {
 function documentPage(lang, body, project = null, noindex = false) {
   const pos = positioning[lang];
   const home = !project && !noindex;
-  const styles = home ? `<link rel="stylesheet" href="/lake.css?v=${assetVersion}">` : '';
+  const styles = home ? `<link rel="stylesheet" href="/lake.css?v=${assetVersion}"><script type="module" src="/lake.js?v=${assetVersion}"></script>` : '';
   const title = project ? project[lang].name + ' — ' + pos.name : pos.name + ' — ' + pos.role;
   const description = project ? project[lang].summary : pos.intro;
   return `<!doctype html><html lang="${lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="${home ? '#accfe5' : '#ffffff'}" ><title>${e(title)}</title><meta name="description" content="${e(description)}"><meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:locale" content="${lang === 'vi' ? 'vi_VN' : 'en_US'}"><link rel="alternate" hreflang="vi" href="${route('vi', project?.slug)}"><link rel="alternate" hreflang="en" href="${route('en', project?.slug)}"><link rel="alternate" hreflang="x-default" href="${route('vi', project?.slug)}">${noindex ? '<meta name="robots" content="noindex">' : ''}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/fonts/font.css"><link rel="stylesheet" href="/style.css?v=${assetVersion}">${styles}<script type="module" src="/app.js?v=${assetVersion}"></script></head><body id="top">${home ? body : header(lang, project) + body + footer(lang)}</body></html>`;

@@ -4,27 +4,25 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { content, escape, homePage, notFoundPage, projectPage, projectsList, route } from '../src/render.mjs';
-import { skillGroups, filterList } from '../src/data/upgrade.mjs';
+import { filterList } from '../src/data/upgrade.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = join(root, 'public');
 
-describe('upgraded portfolio positioning & expertise', () => {
-  it('renders upgraded positioning and tagline in both languages', () => {
+describe('upgraded portfolio positioning & navigation', () => {
+  it('renders upgraded positioning in both languages', () => {
     for (const lang of ['vi', 'en']) {
       const html = homePage(lang);
       assert.match(html, /Performance Marketing Specialist | AI &amp; Automation Builder/);
-      assert.match(html, /Marketing with data. Creativity with purpose. Technology that scales./);
     }
   });
 
-  it('organizes skills into 5 structured groups without percentage bars', () => {
+  it('keeps the portrait and removes skill and process links across both languages', () => {
     for (const lang of ['vi', 'en']) {
-      assert.equal(skillGroups[lang].length, 5);
-      const html = homePage(lang);
-      assert.doesNotMatch(html, /90%|85%|70%/);
-      for (const group of skillGroups[lang]) {
-        assert.ok(html.includes(escape(group.title)), `Missing skill group: ${group.title}`);
+      const home = homePage(lang);
+      assert.match(home, /class="portrait"/);
+      for (const page of [home, notFoundPage(lang), ...projectsList.map(p => projectPage(lang, p.slug))]) {
+        assert.doesNotMatch(page, /(?:id="|#)(expertise|process)"/);
       }
     }
   });

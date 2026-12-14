@@ -34,9 +34,9 @@
   </defs>
   <path fill="url(#air)" d="M0 0H1440V900H0Z"/>
   <use href="#ridge" opacity=".72"/>
-  <use href="#ridge" opacity=".32" transform="translate(0 1094) scale(1 -.88)"/>
-  <path fill="url(#fog)" d="M0 333H1440V812H0Z"/>
-  <g fill="none" stroke="#fff" opacity=".36" stroke-linecap="round">
+  <use href="#ridge" opacity=".48" transform="translate(0 1094) scale(1 -.88)"/>
+  <path fill="url(#fog)" opacity=".45" d="M0 333H1440V812H0Z"/>
+  <g fill="none" stroke="#fff" opacity=".6" stroke-linecap="round">
     <path d="M1 634h153m12 0h14m56 45h176m-60 3h174m-9-52h120m-550 85h57m407 34h178M30 822h306m42-21h63m87 19h94m-204 54h119M0 756h82"/>
     <path d="M71 700h322m-379 88h227m426-78h155M193 857h122" stroke-width="3" opacity=".45"/>
   </g>

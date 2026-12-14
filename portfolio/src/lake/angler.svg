@@ -1,23 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="angler" viewBox="0 0 600 420" aria-hidden="true">
   <defs>
-    <filter id="ripple" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency=".012 .073" numOctaves="2" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <g id="dock">
-      <path d="M332 223v36m80-36v36m80-36v36m80-36v36m80-36v36m80-36v36" stroke="#4c4940" stroke-width="6"/>
-      <path d="M291 222h480" stroke="#42392e" stroke-width="8"/>
-      <path d="M287 219h484" stroke="#8c7051" stroke-width="3"/>
-      <!-- Boots, trousers and the folds of the coat. -->
-      <path d="M320 202h23q1 16-11 17l-34-1-3 31h-15v-37q1-10 16-10z" fill="#32455d"/>
-      <path d="M307 201q-20 1-20 13v31h10l3-28 28-1q8-1 9-9z" fill="#4a637b"/>
-      <path fill="#664330" d="M278 242h19v13h-29q-5-7 10-10z"/>
-      <path fill="#996040" d="M287 242h14v14h-22q-5-6 8-9z"/>
-      <path d="M311 143q-10 27-4 55l30 13q15-2 16-21 4-38-15-49z" fill="#b54630"/>
-      <path d="M327 148q19 2 19 22l-6 32-36-7q-2-37 8-47z" fill="#db654b"/>
-      <path d="M333 160q0 12-10 26l-25 3-4-9 24-22" fill="#ac3f2c"/>
-      <path d="M296 137q21 3 43-4l8 14q-19 11-41 2z" fill="#fff2d0"/>
-      <!-- Huy's sun hat and round spectacles. -->
+    <pattern id="knots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 0L18 18M0 18L18 0" stroke="#47656b" stroke-width="1.3"/>
+    </pattern>
+    <g id="catch" color="#6e9db0">
+      <use href="#perch" transform="translate(-2 -14) scale(.64)"/>
+    </g>
+  </defs>
+  <g class="reflection">
+    <use href="#dock" transform="translate(0 503) scale(1 -.94)" opacity=".39"/>
+  </g>
+  <g id="dock">
+    <path d="M332 223v36m80-36v36m80-36v36m80-36v36m80-36v36m80-36v36" stroke="#4c4940" stroke-width="6"/>
+    <path d="M291 222h480" stroke="#42392e" stroke-width="8"/>
+    <path d="M287 219h484" stroke="#8c7051" stroke-width="3"/>
+    <!-- Boots, trousers and the folds of the coat. -->
+    <path d="M320 202h23q1 16-11 17l-34-1-3 31h-15v-37q1-10 16-10z" fill="#32455d"/>
+    <path d="M307 201q-20 1-20 13v31h10l3-28 28-1q8-1 9-9z" fill="#4a637b"/>
+    <path fill="#664330" d="M278 242h19v13h-29q-5-7 10-10z"/>
+    <path fill="#996040" d="M287 242h14v14h-22q-5-6 8-9z"/>
+    <path d="M311 143q-10 27-4 55l30 13q15-2 16-21 4-38-15-49z" fill="#b54630"/>
+    <path d="M327 148q19 2 19 22l-6 32-36-7q-2-37 8-47z" fill="#db654b"/>
+    <path d="M296 137q21 3 43-4l8 14q-19 11-41 2z" fill="#fff2d0"/>
+    <!-- Huy's sun hat and round spectacles. -->
+    <g class="head">
       <path d="M300 101q-2 14-6 21l5 2q0 16 20 16l15-5 9-33z" fill="#ffcea1"/>
       <path d="M295 107q-5-20 20-24 36-3 39 24 0 23-16 29l-16-7-3-15-6 3-6-12-7 7z" fill="#302e2c"/>
       <circle cx="324" cy="123" r="6" fill="#ffc89e"/>
@@ -26,33 +32,83 @@
       <path d="M294 96l11-22q3-6 23-4t20 9l5 30z" fill="#dab280"/>
       <path d="M297 87q25-1 54 11l1 9-58-12" fill="#927049"/>
       <ellipse cx="321" cy="103" rx="43" ry="7.5" transform="rotate(15 321 103)" fill="#f9d498"/>
-      <path d="M316 198Q213 110 94 52Q190 92 319 194" fill="#342f29"/>
-      <path d="M94 52Q82 151 80 239" fill="none" stroke="#545a54" stroke-width="1.15"/>
+    </g>
+    <g class="face" opacity="0">
+      <ellipse cx="324" cy="114" rx="30" ry="29" fill="#ffcea1"/>
+      <path fill="#302e2c" d="M294 120q-8-42 27-40 39-2 32 42l-5-2-3-16-9 4 1-6-14 5 2-6-16 7 3-6-9 6-5 14z"/>
+      <g fill="#ffcea1">
+        <circle cx="295" cy="122" r="5"/><circle cx="353" cy="122" r="5"/>
+      </g>
+      <g stroke="#493f36" stroke-width="1.8" fill="none">
+        <circle cx="312" cy="118" r="9"/><circle cx="336" cy="118" r="9"/>
+        <path d="M321 117h6m-24 0-6-2m48 2 6-2M317 131q7 7 14 0"/>
+      </g>
+      <circle cx="312" cy="118" r="2.5"/><circle cx="336" cy="118" r="2.5"/>
+      <path d="M294 98l8-22q1-8 22-8t22 8l8 22" fill="#dab280"/>
+      <path d="M298 86q26-5 52 0l2 8h-56z" fill="#927049"/>
+      <ellipse cx="324" cy="98" rx="44" ry="7" fill="#f9d498"/>
+    </g>
+    <g class="grip">
+      <g class="rod">
+        <path d="M316 198Q213 110 94 52Q190 92 319 194" fill="#342f29"/>
+        <g class="tackle">
+          <path d="M94 52Q82 151 80 239L80 256q-7 6-7-3" fill="none" stroke="#545a54" stroke-width="1.15"/>
+          <g class="bob">
+            <circle cx="80" cy="236" r="19" fill="transparent"/>
+            <path d="M80 242v-19" stroke="#865640" stroke-width="2"/>
+            <circle cx="80" cy="238" r="6" fill="#ef4a32"/>
+            <path d="M74 238h12a6 6 0 0 1-12 0" fill="#fff9da"/>
+          </g>
+          <g class="hooked" opacity="0">
+            <use href="#catch" transform="translate(80 255) rotate(90)"/>
+          </g>
+        </g>
+      </g>
       <path d="M324 160q-5 11-32 16l5 12q32-3 33-21" fill="#e37253"/>
       <circle cx="290" cy="181" r="6.2" fill="#ffd5a2"/>
-      <!-- Tabby curled up on the pier. -->
-      <g transform="translate(407 198)">
-        <path class="tail" d="M11 14q38 6 43-7t-8-10" stroke-linecap="round" fill="none" stroke="#d58439" stroke-width="10"/>
-        <path d="M-25 18q-2-16 10-25 43-14 49 12 2 12-11 13z" fill="#f1ab53"/>
-        <path d="M1-10l8 14 1-14m4 2 7 15 2-12" fill="#cc783c"/>
-        <path d="M-24 16Q-20 2-7-1L2 16q0 2-22 2" fill="#fff1c7"/>
-        <path d="M-38-13l-2-19 11 9q8-3 14-1l10-10-1 20q9 19-15 19-24-2-17-18" fill="#eda14f"/>
-        <path d="M-35-21l-2-6 6 5m20 0 4-6-1 7" fill="#ffddd2"/>
-        <ellipse cx="-22" cy="-3" rx="12" ry="6" fill="#fff2ce"/>
-        <path d="M-35-10q4-4 8 0m9 0q4-4 8 0M-25-6l3 2 3-2m-14 3-12-2m12 5-10 2m32-5L1-5M-11 0l11 2" stroke="#59362c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      </g>
     </g>
-  </defs>
-  <use href="#dock" transform="translate(0 503) scale(1 -.94)" filter="url(#ripple)" opacity=".39"/>
-  <use href="#dock"/>
+    <!-- Tabby curled up on the pier. -->
+    <g transform="translate(428 198)">
+      <path class="tail" d="M11 14q38 6 43-7t-8-10" stroke-linecap="round" fill="none" stroke="#d58439" stroke-width="10"/>
+      <path d="M-25 18q-2-16 10-25 43-14 49 12 2 12-11 13z" fill="#f1ab53"/>
+      <path d="M1-10l8 14 1-14m4 2 7 15 2-12" fill="#cc783c"/>
+      <path d="M-24 16Q-20 2-7-1L2 16q0 2-22 2" fill="#fff1c7"/>
+      <path d="M-38-13l-2-19 11 9q8-3 14-1l10-10-1 20q9 19-15 19-24-2-17-18" fill="#eda14f"/>
+      <path d="M-35-21l-2-6 6 5m20 0 4-6-1 7" fill="#ffddd2"/>
+      <ellipse cx="-22" cy="-3" rx="12" ry="6" fill="#fff2ce"/>
+      <path d="M-35-10q4-4 8 0m9 0q4-4 8 0M-25-6l3 2 3-2m-14 3-12-2m12 5-10 2m32-5L1-5M-11 0l11 2" stroke="#59362c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </g>
+    <use class="landed" href="#catch" opacity="0"/>
+  </g>
+  <g class="greeting" opacity="0">
+    <path d="M335 164q10 7 26-5" fill="none" stroke="#bd513b" stroke-linecap="round" stroke-width="14"/>
+    <g class="wave-hand">
+      <path d="M361 159l7-23" stroke="#ce5840" stroke-width="14" stroke-linecap="round"/>
+      <path d="M363 134q-8-10-3-10l3 3q1-13 4-8l1 6q3-13 5-7l-1 8q5-8 6-4l-4 11q-5 6-11 1" fill="#ffcea1"/>
+    </g>
+  </g>
+  <g class="throw-arm">
+    <path d="M337 161q2 15-12 26l-21 2-4-11 22-19q8-5 15 2" fill="#c04d38"/>
+    <circle cx="302" cy="183" r="6.5" fill="#ffd5a2"/>
+  </g>
+  <g class="net" opacity="0">
+    <path class="cord" stroke="#745643" stroke-width="1.6" fill="none"/>
+    <g class="mesh">
+      <ellipse rx="89" ry="63" fill="#ebfdfc" fill-opacity=".25" stroke="#f8efc7" stroke-width="5"/>
+      <ellipse rx="89" ry="63" fill="url(#knots)" stroke="#725744" stroke-width="3" stroke-dasharray="4 12"/>
+      <path d="M-89 0H89M0-63V63M-63-45L63 45M-63 45L63-45" stroke="#faf0cc" stroke-width="2"/>
+      <circle r="4" fill="#754d35"/>
+    </g>
+  </g>
+  <g class="splash" opacity="0" fill="#f4ffff">
+    <ellipse rx="96" ry="18" stroke="#f7ffff" stroke-width="3" fill="none"/>
+    <ellipse rx="78" ry="12" stroke="#e1ffff" stroke-width="2" fill="none"/>
+    <path d="M-81-8q-17-10-11-27l8 15 7-5 4 19M68-6q11-12 8-29l6 15 10-6-15 19M-18 16l-12-15 14 8 5-14 3 21"/>
+    <circle cx="-66" cy="-41" r="3"/><circle cx="93" cy="-38" r="4"/><circle cx="52" cy="-26" r="3"/>
+  </g>
   <g fill="none" stroke="white" stroke-width="1.3">
     <ellipse class="ring" cx="80" cy="240" rx="59" ry="16"/>
     <ellipse class="ring second" cx="80" cy="240" rx="59" ry="16"/>
     <ellipse cx="80" cy="240" rx="18" ry="5" opacity=".78"/>
-  </g>
-  <g class="bob">
-    <path d="M80 242v-19" stroke="#865640" stroke-width="2"/>
-    <circle cx="80" cy="238" r="6" fill="#ef4a32"/>
-    <path d="M74 238h12a6 6 0 0 1-12 0" fill="#fff9da"/>
   </g>
 </svg>
