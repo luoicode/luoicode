@@ -108,19 +108,22 @@ function wipe({ clientX, clientY }) {
 // Reference-style dive & reel transitions:
 // First downward scroll (or clicking the float) plays the cast, then glides underwater.
 let state = window.scrollY > 2 ? 'under' : 'surface';
+let transitionFrame = 0;
 const diveTarget = () => about ? scrollY + about.getBoundingClientRect().top - innerHeight * .26 : height;
 
 function easeScroll(to, duration, done) {
   const from = window.scrollY;
   const start = performance.now();
   const step = now => {
+    transitionFrame = 0;
+    if (!active()) return;
     const p = Math.min((now - start) / duration, 1);
     const eased = p < .5 ? 4 * p * p * p : 1 - ((-2 * p + 2) ** 3) / 2;
     window.scrollTo({ top: from + (to - from) * eased, behavior: 'instant' });
-    if (p < 1) requestAnimationFrame(step);
+    if (p < 1) transitionFrame = requestAnimationFrame(step);
     else done();
   };
-  requestAnimationFrame(step);
+  transitionFrame = requestAnimationFrame(step);
 }
 
 function startDive() {
@@ -135,10 +138,12 @@ function startDive() {
   const castStart = performance.now();
   const castDur = 760;
   const playCast = now => {
+    transitionFrame = 0;
+    if (!active()) return;
     const t = clamp((now - castStart) / castDur);
     throwNet(t);
     if (t < 1) {
-      requestAnimationFrame(playCast);
+      transitionFrame = requestAnimationFrame(playCast);
     } else {
       easeScroll(diveTarget(), 1450, () => {
         state = 'under';
@@ -147,7 +152,7 @@ function startDive() {
       });
     }
   };
-  requestAnimationFrame(playCast);
+  transitionFrame = requestAnimationFrame(playCast);
 }
 
 function startReel() {
@@ -226,6 +231,11 @@ function resize() {
 
 function syncMotion() {
   if (!active()) {
+    if (transitionFrame) {
+      cancelAnimationFrame(transitionFrame);
+      transitionFrame = 0;
+    }
+    state = window.scrollY > 2 ? 'under' : 'surface';
     lake.classList.remove('casting');
     throwNet(0);
     lake.style.removeProperty('--drift');
