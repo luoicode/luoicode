@@ -41,6 +41,7 @@ body {
   background: #08191d;
   color: var(--dim);
 }
+.skip-link { color: #102a2f; }
 .lake {
   position: relative;
   height: 100svh;
