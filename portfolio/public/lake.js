@@ -176,6 +176,7 @@ diveLink?.addEventListener('click', e => { e.preventDefault(); startDive(); });
 reelLink?.addEventListener('click', e => { e.preventDefault(); startReel(); });
 
 window.addEventListener('wheel', e => {
+  if (e.ctrlKey || e.metaKey) return;
   if (state === 'diving' || state === 'reeling') {
     e.preventDefault();
   } else if (state === 'surface' && active() && e.deltaY > 0 && window.scrollY < 2) {
