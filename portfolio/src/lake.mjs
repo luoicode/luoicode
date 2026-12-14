@@ -47,7 +47,10 @@ export function depths(lang) {
   return `${wildlife}${rays}
   <div class="shoal" aria-hidden="true">
     <div class="bubbles">${'<i></i>'.repeat(10)}</div>
-    ${Array.from({ length: 12 }, () => '<svg class="fish" viewBox="0 0 80 44"><use href="#perch"/></svg>').join('')}
+    ${Array.from({ length: 12 }, (_, i) => {
+      const right = i % 3 === 1 || i === 3;
+      return `<svg class="fish${right ? ' swim-right' : ''}" viewBox="0 0 80 44"><g${right ? ' transform="translate(80 0) scale(-1 1)"' : ''}><use href="#perch"/></g></svg>`;
+    }).join('')}
     ${Array.from({ length: 3 }, () => `<div class="school">
       <svg viewBox="0 0 100 68">
         <use href="#tadpole" x="10" y="7"/>

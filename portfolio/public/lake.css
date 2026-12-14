@@ -30,8 +30,8 @@ html { scroll-padding-top: 0; }
 body {
   --display: Newsreader, Georgia, serif;
   font-family: var(--font-sans);
-  --rig: min(73svh, 96vw);
-  --float: clamp(7vw, 46vw - var(--rig) * .4, 35vw);
+  --rig: min(56svh, 80vw);
+  --float: clamp(12vw, 54vw - var(--rig) * .42, 43vw);
   --level: min(78%, 100% - 88px);
   --ink: #f0f7f3;
   --dim: #b2cac9;
@@ -215,10 +215,10 @@ body {
 .camp {
   will-change: transform;
   position: absolute;
-  right: -2%;
+  right: -1%;
   bottom: 0;
-  width: 54%;
-  height: clamp(73%, 54vw, 100%);
+  width: 44%;
+  height: clamp(64%, 44vw, 88%);
   overflow: visible;
   pointer-events: none;
 }
@@ -310,7 +310,8 @@ body {
   height: 45px;
 }
 .dive svg { width: 27px; height: 38px; margin-left: 22px; }
-.dive:hover, .reel:hover { text-decoration: underline; }
+.dive, .dive:hover { text-decoration: none; }
+.reel:hover { text-decoration: underline; }
 .lake :focus-visible { outline-color: #1b4345; }
 .motion {
   display: none;
@@ -363,7 +364,7 @@ html.lake-ready .motion { display: grid; place-items: center; }
   .rig { z-index: 1; }
 }
 @media (min-aspect-ratio: 19/10) {
-  .camp { width: 50%; right: -1%; }
+  .camp { width: 40%; right: -1%; }
 }
 @media (max-height: 540px) and (min-aspect-ratio: 3/2) {
   .dive { padding-top: 34px; padding-bottom: 0; flex-direction: row-reverse; transform: translate(calc(-100% + 14px), -22px); }
@@ -491,8 +492,7 @@ html.lake-ready .motion { display: grid; place-items: center; }
 .fish:nth-of-type(10) { top: 16svh; width: 47px; color: #e8b176; animation-delay: -14s; }
 .fish:nth-of-type(11) { top: 21svh; width: 35px; color: #efe3a7; animation-delay: -15s; }
 .fish:nth-of-type(12) { top: 18%; width: 66px; color: #ef926e; animation-delay: -18s; }
-.fish:nth-of-type(3n+2), .fish:nth-of-type(4) { animation-direction: reverse; animation-duration: 25s; }
-.fish:nth-of-type(3n+2) use, .fish:nth-of-type(4) use { scale: -1 1; }
+.fish.swim-right { animation-name: swim-right; animation-duration: 25s; }
 .fish:first-of-type, .fish:nth-of-type(10), .fish:nth-of-type(11), .fish + .school { --passing: .87; }
 @keyframes swim {
   0% { transform: translate(103vw, 0); }

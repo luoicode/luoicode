@@ -1,30 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="camp" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true">
   <defs>
     <linearGradient id="bank" x2=".24" y2="1">
-      <stop stop-color="#697b6a"/><stop offset="1" stop-color="#344742"/>
+      <stop stop-color="#2b4233"/><stop offset=".55" stop-color="#1e3125"/><stop offset="1" stop-color="#142219"/>
     </linearGradient>
     <linearGradient id="canvas" x2=".5" y2="1">
       <stop stop-color="#d5ac77"/><stop offset="1" stop-color="#bb874e"/>
     </linearGradient>
+    <linearGradient id="smoke" x1=".5" y1="1" x2=".4" y2="0">
+      <stop stop-color="#dce6e2" stop-opacity=".42"/><stop offset="1" stop-color="#dce6e2" stop-opacity="0"/>
+    </linearGradient>
+    <g id="fishbone">
+      <path d="M0 36L0 -56" stroke="#7d5c3e" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M-9 -48L0 -38L9 -48" fill="none" stroke="#f6efe2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M-4 -30h8M-6 -24h12M-7 -18h14M-7 -12h14M-6 -6h12" stroke="#f6efe2" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M0 24L-10 3Q0 -4 10 3Z" fill="#f6efe2"/>
+      <circle cx="-3" cy="6" r="1.8" fill="#2a302d"/>
+    </g>
   </defs>
   <path fill="url(#bank)" d="M-140 931Q100 668 193 596T365 559Q465 571 566 531T930 507V940Z"/>
-  <use href="#fir" fill="#496361" transform="translate(675 92) scale(4.4 4.7)"/>
-  <use href="#fir" fill="#5c7067" transform="translate(590 223) scale(2.9 3.4)"/>
-  <path fill="#37473e" opacity=".56" d="M337 587l145-64 253 43-81 32z"/>
+  <use href="#fir" fill="#415855" transform="translate(675 92) scale(4.4 4.7)"/>
+  <use href="#fir" fill="#51665e" transform="translate(590 223) scale(2.9 3.4)"/>
+  <path fill="#29382f" opacity=".62" d="M337 587l145-64 253 43-81 32z"/>
   <path fill="url(#canvas)" d="M449 443l165 10 89 126-164 10z"/>
-  <path fill="#f4d19c" d="M343 591l106-148 111 146z"/>
-  <path fill="#544941" d="M396 590q33-51 53-104l57 104z"/>
-  <path fill="#a27855" d="M449 486v104h57z"/>
+  <path fill="#f0c88d" d="M343 591l106-148 111 146z"/>
+  <path fill="#4d443d" d="M396 590q33-51 53-104l57 104z"/>
+  <path fill="#9c724f" d="M449 486v104h57z"/>
   <path d="M449 444L307 600m314-142 126 137" stroke="#d8c5a2" fill="none" stroke-width="1.6"/>
-  <use href="#fir" fill="#334943" transform="translate(740 40) scale(5.9 5.6)"/>
-  <use href="#fir" fill="#233a34" transform="translate(815 -67) scale(5.6 7)"/>
-  <g transform="translate(290 634)">
-    <ellipse cy="20" rx="52" ry="10" fill="#465147"/>
-    <path d="M-26 21L25 4m0 17L-26 4" stroke="#503b2b" stroke-width="9" stroke-linecap="round"/>
-    <path class="flame" d="M-13 7Q-22-6-10-23Q-10-13-6-13Q-8-25 4-36Q3-24 12-14Q23 8 0 11Z" fill="#f08e4c"/>
-    <path d="M-7 5Q-9-1 0-13Q14 5 5 9L-5 10Z" fill="#ffdf89"/>
-    <g fill="#a8a79a"><ellipse cx="-32" cy="14" rx="10" ry="6"/><ellipse cx="-13" cy="21" rx="13" ry="8"/><ellipse cx="10" cy="20" rx="10" ry="7"/><ellipse cx="32" cy="12" rx="12" ry="7"/></g>
-    <path d="M-55 34l23-88M54 29L30-53" stroke="#836344" stroke-width="3"/>
-    <path d="M-37-34l-6-10 8 4 7-3-8 11q6 17-8 24-6-16 7-26M35-32l-10-8 9 1 6-9-3 16q12 9 6 22-12-4-8-22" fill="#fff3d9"/>
+  <use href="#fir" fill="#2d423c" transform="translate(740 40) scale(5.9 5.6)"/>
+  <use href="#fir" fill="#1e332d" transform="translate(815 -67) scale(5.6 7)"/>
+  <g transform="translate(290 636)">
+    <path class="flame" d="M-6 6Q-24 -36 -38 -88Q-8 -76 16 -24Q24 4 -6 6Z" fill="url(#smoke)"/>
+    <ellipse cy="20" rx="50" ry="10" fill="#2b3730"/>
+    <path d="M-24 19L23 5m0 14L-24 5" stroke="#453a32" stroke-width="9" stroke-linecap="round"/>
+    <g fill="#9e9f96"><ellipse cx="-31" cy="15" rx="10" ry="6"/><ellipse cx="-12" cy="21" rx="13" ry="8"/><ellipse cx="11" cy="20" rx="11" ry="7"/><ellipse cx="31" cy="14" rx="11" ry="6.5"/><ellipse cx="0" cy="13" rx="12" ry="6" fill="#babcb4"/></g>
+    <use href="#fishbone" transform="translate(-44 -4) rotate(14)"/>
+    <use href="#fishbone" transform="translate(44 -4) rotate(-14)"/>
   </g>
 </svg>
