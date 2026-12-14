@@ -150,6 +150,40 @@ function footer(lang) {
 </dialog>`;
 }
 
+const coreSkills = {
+  vi: ['Chỉnh sửa ảnh và video', 'AI Automation', 'Landing Page & Conversion Flow', 'Meta Ads, TikTok Ads', 'Shopify'],
+  en: ['Photo & video editing', 'AI Automation', 'Landing Page & Conversion Flow', 'Meta Ads, TikTok Ads', 'Shopify'],
+};
+
+function lakeEducation(lang, s) {
+  const t = copy[lang];
+  return `<section id="education" class="chapter reveal">
+    <h2>${t.educationLabel}</h2>
+    <div class="entry">
+      <div>
+        <span class="node">${groupIcons[3]}</span>
+        <small>${e(s.education.period)}</small>
+        <h3>${e(s.education.school)}</h3>
+      </div>
+      <p>${e(s.education.major)}</p>
+    </div>
+  </section>`;
+}
+
+function lakeSkills(lang) {
+  const title = lang === 'vi' ? 'Kĩ năng' : 'Skills';
+  return `<section id="skillset" class="chapter reveal">
+    <h2>${title}</h2>
+    <div class="entry">
+      <div>
+        <span class="node">${groupIcons[2]}</span>
+        <h3>${title}</h3>
+      </div>
+      <ul class="job-points">${coreSkills[lang].map(item => `<li>${e(item)}</li>`).join('')}</ul>
+    </div>
+  </section>`;
+}
+
 function lakeExperience(lang, s) {
   const t = copy[lang];
   return `<section id="experience" class="chapter">
@@ -168,10 +202,6 @@ function lakeExperience(lang, s) {
       </li>`;
       }).join('')}
     </ol>
-    <div class="entry reveal">
-      <div><small>${e(s.education.period)}</small><h3>${t.educationLabel}</h3></div>
-      <p>${e(s.education.school)} · ${e(s.education.major)}</p>
-    </div>
   </section>`;
 }
 
@@ -197,6 +227,8 @@ export function homePage(lang) {
           </a>
           <p class="bio">${intro}</p>
         </section>
+        ${lakeEducation(lang, s)}
+        ${lakeSkills(lang)}
         ${lakeExperience(lang, s)}
       </div>
       ${lakeBed}
