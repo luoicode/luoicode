@@ -40,6 +40,33 @@ function throwNet(t) {
   splash.setAttribute('transform', `translate(174 255) scale(${.85 + impact * .55} ${.6 + impact})`);
 }
 
+// Reverse motion: lift the submerged net from the lake with a splash and haul it back to Huy's hand.
+function retrieveNet(t) {
+  if (t <= 0 || t >= 1) {
+    throwNet(0);
+    return;
+  }
+  const emerge = clamp(t / .22);
+  const haul = clamp((t - .18) / .64);
+  const settle = clamp((t - .82) / .18);
+  const pullEase = haul * haul * (3 - 2 * haul);
+  const angle = 42 * emerge - 84 * pullEase + 42 * settle;
+  arm.setAttribute('transform', `rotate(${angle} 330 164)`);
+  net.setAttribute('opacity', emerge * (1 - settle));
+  splash.setAttribute('opacity', emerge < 1 ? Math.sin(Math.PI * emerge) : 0);
+
+  const radians = angle * Math.PI / 180;
+  const handX = 330 - 28 * Math.cos(radians) - 19 * Math.sin(radians);
+  const handY = 164 - 28 * Math.sin(radians) + 19 * Math.cos(radians);
+  const x = 174 + (handX - 174) * pullEase;
+  const y = 255 + (handY - 255) * pullEase - 46 * Math.sin(Math.PI * pullEase);
+  const spread = 1 - .84 * pullEase;
+  const tilt = .24 + .42 * Math.sin(Math.PI * pullEase) + .12 * (1 - pullEase);
+  mesh.setAttribute('transform', `translate(${x} ${y}) rotate(${-pullEase * 36}) scale(${spread} ${tilt})`);
+  cord.setAttribute('d', `M${handX} ${handY} Q${(handX + x) / 2} ${(handY + y) / 2 + 10} ${x} ${y}`);
+  splash.setAttribute('transform', `translate(174 255) scale(${.8 + emerge * .5} ${.55 + emerge * .7})`);
+}
+
 // Thicker mist with a small localized cursor brush that gently rolls back in.
 const surface = fog.getContext('2d');
 const trail = document.createElement('canvas');
@@ -196,6 +223,27 @@ function startDive() {
   transitionFrame = requestAnimationFrame(playCast);
 }
 
+function playRetrieve() {
+  state = 'reeling';
+  lake.classList.add('casting');
+  const start = performance.now();
+  const dur = 780;
+  const step = now => {
+    transitionFrame = 0;
+    if (!active()) return;
+    const t = clamp((now - start) / dur);
+    retrieveNet(t);
+    if (t < 1) {
+      transitionFrame = requestAnimationFrame(step);
+    } else {
+      state = 'surface';
+      lake.classList.remove('casting');
+      throwNet(0);
+    }
+  };
+  transitionFrame = requestAnimationFrame(step);
+}
+
 function startReel() {
   if (state === 'diving' || state === 'reeling') return;
   if (!active()) {
@@ -205,11 +253,7 @@ function startReel() {
   }
   state = 'reeling';
   const dur = Math.min(Math.max(window.scrollY * .45, 750), 1600);
-  easeScroll(0, dur, () => {
-    state = 'surface';
-    lake.classList.remove('casting');
-    throwNet(0);
-  });
+  easeScroll(0, dur, playRetrieve);
 }
 
 rig.querySelector('.bob').addEventListener('click', e => { e.preventDefault(); startDive(); });
@@ -235,13 +279,13 @@ function render() {
   previousDepth = depth;
   document.documentElement.classList.toggle('submerged', depth === 1);
   fog.style.opacity = Math.max(0, .58 - depth * .55);
+  if (depth > .35 && state === 'surface') state = 'under';
   if (window.scrollY < 2 && state === 'under') {
-    state = 'surface';
-    lake.classList.remove('casting');
-    throwNet(0);
+    playRetrieve();
+    return;
   }
   if (!active()) return;
-  if (state !== 'diving') {
+  if (state !== 'diving' && state !== 'reeling') {
     lake.classList.toggle('casting', depth > 0 && depth < .62);
     if (depth > 0 && depth < .62) throwNet(clamp(depth / .6));
     else throwNet(0);
