@@ -84,6 +84,12 @@ body {
   border-left: 1px solid #5d838688;
   z-index: 2;
   pointer-events: none;
+  animation: line-submerged var(--cycle) ease-in-out infinite;
+}
+.rings { animation: line-submerged var(--cycle) ease-in-out infinite; }
+@keyframes line-submerged {
+  0%, 41%, 70%, 100% { opacity: 1; }
+  43%, 67% { opacity: 0; }
 }
 .hills { will-change: transform; transform: translateY(var(--drift, 0px)); }
 .angler .reflection { transform-origin: 50% 62%; animation: ripple 3s ease-in-out infinite alternate; }
@@ -665,6 +671,9 @@ html:not(.js) .filters button { display: none; }
 .project a:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
 .project .media-frame { border-radius: 8px; background: #203b42; }
 .project .media-frame::before { background: #214349; }
+.portrait-trigger { display: inline-block; border-radius: 50%; cursor: zoom-in; transition: transform .2s ease; }
+.portrait-trigger:hover { transform: scale(1.04); }
+.portrait-trigger:focus-visible { outline: 2px solid #f0f7f3; outline-offset: 4px; }
 .portrait { aspect-ratio: 1; float: right; margin: 0 0 12px 20px; border-radius: 50%; object-fit: cover; }
 .lake-footer {
   position: relative;

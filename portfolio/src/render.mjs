@@ -181,8 +181,8 @@ export function homePage(lang) {
   const t = copy[lang];
   const other = lang === 'vi' ? 'en' : 'vi';
   const intro = lang === 'vi'
-    ? 'Mình là Nguyễn Hữu Huy. Mình làm Performance Marketing, từ viết kịch bản quảng cáo cho nông dân Việt Nam đến tìm hiểu cách khách hàng ở Philippines chọn món. Mình cũng tự xây công cụ để biết quảng cáo nào thực sự mang về đơn hàng.'
-    : 'I’m Nguyễn Hữu Huy. I work in performance marketing, from scripting ads for Vietnamese farmers to learning how diners in the Philippines choose a meal. I also build tools to see which ads actually lead to sales.';
+    ? 'Mình là Nguyễn Hữu Huy, có kinh nghiệm trong lĩnh vực Performance Marketing với thế mạnh triển khai quảng cáo, nghiên cứu hành vi khách hàng và tối ưu hiệu quả kinh doanh. Mình từng thực hiện các chiến dịch quảng cáo trong nhiều lĩnh vực, từ nông nghiệp, chăm sóc vật nuôi đến F&B tại thị trường Philippines. Bên cạnh việc xây dựng kịch bản, sản xuất nội dung và quản lý quảng cáo, mình còn chủ động ứng dụng AI và công nghệ để xây dựng công cụ theo dõi chi phí, khách hàng, đơn hàng và doanh thu, từ đó đánh giá chính xác hiệu quả quảng cáo và tối ưu ngân sách.'
+    : 'I’m Nguyễn Hữu Huy, a Performance Marketing specialist focused on ad execution, customer behavior research, and optimizing business results. I’ve run campaigns across agriculture, animal care, and F&B in the Philippines. Alongside scripting, content production, and ad management, I apply AI and technology to build tools that track spend, leads, orders, and revenue so I can measure ad performance accurately and optimize budgets.';
   const body = `<a href="#about" class="skip-link">${t.skip}</a>
   <main id="main">
     ${lakeside(lang)}
@@ -192,14 +192,10 @@ export function homePage(lang) {
         <section id="about" class="chapter reveal">
           <span class="node float-node" aria-hidden="true"></span>
           <h2>${t.about}</h2>
-          <img class="portrait" src="${portrait}" width="104" height="104" alt="${e(pos.name)}" loading="lazy">
+          <a href="${portrait}" target="_blank" rel="noopener noreferrer" class="portrait-trigger lightbox-trigger" data-src="${portrait}" data-caption="${e(pos.name)}" aria-label="${t.zoomHint}: ${e(pos.name)}">
+            <img class="portrait" src="${portrait}" width="104" height="104" alt="${e(pos.name)}" loading="lazy">
+          </a>
           <p class="bio">${intro}</p>
-          <nav class="shortcuts" aria-label="${t.menu}">
-            <a href="#experience">${t.experience}</a>
-            <a href="${cvUrl}" download>${t.cv} ↓</a>
-            <a href="#contact">${t.contactCta}</a>
-            <a lang="${other}" hreflang="${other}" href="${route(other)}">${other === 'vi' ? 'Tiếng Việt' : 'English'}</a>
-          </nav>
         </section>
         ${lakeExperience(lang, s)}
       </div>
@@ -211,8 +207,16 @@ export function homePage(lang) {
     <a href="mailto:${e(s.email)}">${e(s.email)}</a>
     <a href="tel:${formatTel(s.phone)}">${e(s.phone)}</a>
     <a href="${cvUrl}" download>${t.cv}</a>
+    <a lang="${other}" hreflang="${other}" href="${route(other)}">${other === 'vi' ? 'Tiếng Việt' : 'English'}</a>
     <a href="#top">${t.back} ↑</a>
-  </footer>`;
+  </footer>
+  <dialog id="lightbox" class="lightbox" aria-label="${lang === 'vi' ? 'Xem ảnh lớn' : 'Expanded image'}">
+    <button type="button" class="lightbox-close" aria-label="${t.close}">×</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </dialog>`;
   return documentPage(lang, body);
 }
 
@@ -310,5 +314,5 @@ function documentPage(lang, body, project = null, noindex = false) {
   const styles = home ? `<link rel="stylesheet" href="/lake.css?v=${assetVersion}"><script type="module" src="/lake.js?v=${assetVersion}"></script>` : '';
   const title = project ? project[lang].name + ' — ' + pos.name : pos.name + ' — ' + pos.role;
   const description = project ? project[lang].summary : pos.intro;
-  return `<!doctype html><html lang="${lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="${home ? '#accfe5' : '#ffffff'}" ><title>${e(title)}</title><meta name="description" content="${e(description)}"><meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:locale" content="${lang === 'vi' ? 'vi_VN' : 'en_US'}"><link rel="alternate" hreflang="vi" href="${route('vi', project?.slug)}"><link rel="alternate" hreflang="en" href="${route('en', project?.slug)}"><link rel="alternate" hreflang="x-default" href="${route('vi', project?.slug)}">${noindex ? '<meta name="robots" content="noindex">' : ''}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/fonts/font.css"><link rel="stylesheet" href="/style.css?v=${assetVersion}">${styles}<script type="module" src="/app.js?v=${assetVersion}"></script></head><body id="top">${home ? body : header(lang, project) + body + footer(lang)}</body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="${home ? '#accfe5' : '#ffffff'}" ><title>${e(title)}</title><meta name="description" content="${e(description)}"><meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:locale" content="${lang === 'vi' ? 'vi_VN' : 'en_US'}"><link rel="alternate" hreflang="vi" href="${route('vi', project?.slug)}"><link rel="alternate" hreflang="en" href="${route('en', project?.slug)}"><link rel="alternate" hreflang="x-default" href="${route('vi', project?.slug)}">${noindex ? '<meta name="robots" content="noindex">' : ''}<link rel="icon" href="/favicon.svg?v=${assetVersion}" type="image/svg+xml"><link rel="stylesheet" href="/fonts/font.css"><link rel="stylesheet" href="/style.css?v=${assetVersion}">${styles}<script type="module" src="/app.js?v=${assetVersion}"></script></head><body id="top">${home ? body : header(lang, project) + body + footer(lang)}</body></html>`;
 }
