@@ -1,5 +1,27 @@
 document.documentElement.classList.add('js');
 
+const motion = document.querySelector('.motion');
+motion?.addEventListener('click', () => {
+  const paused = document.documentElement.classList.toggle('paused');
+  motion.setAttribute('aria-pressed', String(paused));
+  motion.setAttribute('aria-label', paused ? motion.dataset.play : motion.dataset.pause);
+});
+
+// Join the float to the timeline, even when portrait layouts move them apart.
+const cast = document.querySelector('.cast');
+if (cast) {
+  const rig = document.querySelector('.rig');
+  const line = document.querySelector('.line');
+  const thread = cast.querySelector('path');
+  const alignCast = () => {
+    const start = rig.offsetLeft / cast.clientWidth * 100;
+    const end = line.offsetLeft / cast.clientWidth * 100;
+    thread.setAttribute('d', `M${start} 0 C${start} 80 ${end} 30 ${end} 100`);
+  };
+  alignCast();
+  window.addEventListener('resize', alignCast);
+}
+
 const menu = document.querySelector('.menu-toggle');
 const nav = document.querySelector('#navigation');
 function closeMenu() {

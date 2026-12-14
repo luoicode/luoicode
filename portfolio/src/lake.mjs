@@ -1,0 +1,63 @@
+import { readFileSync } from 'node:fs';
+
+const art = name => readFileSync(new URL('./lake/' + name + '.svg', import.meta.url), 'utf8');
+const hills = art('hills');
+const camp = art('camp');
+const angler = art('angler');
+const wildlife = art('wildlife');
+const rays = art('rays');
+export const lakeBed = art('bed');
+
+const caption = {
+  vi: {
+    pause: 'Tạm dừng chuyển động', play: 'Tiếp tục chuyển động',
+    motto: 'Đôi khi, một ý tưởng nhỏ cũng làm mặt hồ gợn sóng.',
+    hello: 'Chào bạn, mình là Huy', dive: 'Chạm phao để lặn xuống', reel: 'Thu dây, về đầu trang'
+  },
+  en: {
+    pause: 'Pause motion', play: 'Resume motion',
+    motto: 'Even a small idea can ripple across a lake.',
+    hello: 'Hi, I’m Huy', dive: 'Tap the float to dive in', reel: 'Reel in, back to the top'
+  }
+};
+
+const pointer = `<svg viewBox="0 0 30 42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M28 39Q6 34 8 4M2 12L8 3L15 12"/>
+</svg>`;
+
+export function lakeside(lang) {
+  const c = caption[lang];
+  return `<section class="lake">
+    ${hills}
+    <div class="sun"></div><div class="clouds"></div>
+    <div class="rig">
+      ${angler}
+      <h1 class="hello">${c.hello}</h1>
+    </div>
+    ${camp}
+    <div class="mist"></div>
+    <p class="motto">${c.motto}</p>
+    <a class="dive" href="#about">${pointer}${c.dive}</a>
+    <button type="button" class="motion" aria-label="${c.pause}" data-pause="${c.pause}" data-play="${c.play}" aria-pressed="false"></button>
+  </section>`;
+}
+
+export function depths(lang) {
+  return `${wildlife}${rays}
+  <div class="shoal" aria-hidden="true">
+    ${Array.from({ length: 9 }, () => '<svg class="fish" viewBox="0 0 80 44"><use href="#perch"/></svg>').join('')}
+    <svg class="weed" viewBox="0 0 160 230"><use href="#ledge"/></svg>
+    <svg class="weed" viewBox="0 0 160 230"><use href="#ledge"/></svg>
+  </div>
+  <svg class="cast" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
+    <path fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" d="M30 0C30 83 16 17 16 100"/>
+  </svg>
+  <div class="line">
+    <a class="reel" href="#top" aria-label="${caption[lang].reel}">
+      <span>${caption[lang].reel}${pointer}</span>
+      <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <circle cx="21" cy="7" r="2.5"/><path d="M21 9v15a6 6 0 0 1-12 0v-6l4 4M18 12h6"/>
+      </svg>
+    </a>
+  </div>`;
+}

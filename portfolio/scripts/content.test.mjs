@@ -41,6 +41,27 @@ describe('upgraded portfolio positioning & expertise', () => {
 });
 
 describe('7 flagship projects & bilingual case studies', () => {
+  it('keeps the dive, return path, timeline and every case study accessible without scripts', () => {
+    for (const lang of ['vi', 'en']) {
+      const html = homePage(lang);
+      const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+      assert.equal(new Set(ids).size, ids.length, 'Duplicate anchor or illustration ID');
+      for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) {
+        assert.ok(ids.includes(id), `Missing destination #${id}`);
+      }
+      assert.match(html, /<a class="dive" href="#about"/);
+      assert.match(html, /<a class="reel" href="#top"/);
+      for (const job of content[lang].settings.experience) {
+        assert.ok(html.includes(escape(job.company)));
+        assert.ok(html.includes(escape(job.role)));
+      }
+      for (const p of projectsList) {
+        assert.ok(html.includes(`href="${route(lang, p.slug)}"`));
+        assert.ok(html.includes(`<noscript><img src="${p.cover}"`));
+      }
+    }
+  });
+
   it('publishes the 7 selected projects in exact order with 6 filters', () => {
     assert.equal(filterList.length, 6);
     assert.deepEqual(
