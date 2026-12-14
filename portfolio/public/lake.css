@@ -31,7 +31,7 @@ body {
   --serif: Newsreader, Georgia, serif;
   --rig: min(73svh, 96vw);
   --float: clamp(7vw, 46vw - var(--rig) * .4, 35vw);
-  --level: 78%;
+  --level: min(78%, 100% - 88px);
   --ink: #f0f7f3;
   --dim: #b2cac9;
   --rule: #bedee02e;
@@ -210,7 +210,7 @@ html.js .motion { display: grid; place-items: center; }
 }
 
 @media (max-aspect-ratio: 10/11) {
-  body { --level: 86%; }
+  body { --level: min(86%, 100% - 88px); }
   .sun { left: 20%; }
   .camp {
     right: -6%;
