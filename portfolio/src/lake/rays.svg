@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="rays" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="beam" x2="0" y2="1">
+      <stop stop-color="#eafffd" stop-opacity=".61"/>
+      <stop offset=".36" stop-color="#bdedfa" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#98dedf" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <g fill="url(#beam)" filter="url(#blur)">
+    <path d="M0 0h22L301 900H60ZM112 0h11L576 900H519ZM163 0h65l680 870H751ZM244 0h92l1112 869h-91ZM472 0h68l910 621v118ZM716 0h148l586 405v54ZM1074 0h65l340 252v70Z"/>
+    <path opacity=".5" d="M46 0h4l414 900h-65ZM235 0h16l770 900h-79ZM337 0h25l1100 829v66ZM436 0h21l1010 673v29ZM860 0h30l538 314v40Z"/>
+  </g>
+  <path d="M-8 0Q20 35 82 6T216 8T343 2T495 14T600 5T772 9T889 4T1053 10T1183 4T1348 6T1422 4M100 0Q192 40 400 167T732 417M480 0Q400 18 198 224M920 0Q795 39 623 210M820 0Q992 98 1151 240M1254 0Q1216 32 1083 110M1390 0L1217 273" filter="url(#blur)" stroke="url(#beam)" stroke-width="8" fill="none"/>
+</svg>
